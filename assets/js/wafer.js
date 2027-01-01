@@ -89,7 +89,7 @@
   addEventListener('scroll', wake, { passive: true }); addEventListener('focusin', wake);
 
   // One wafer, built once and shared by the top and the bottom of the page
-  const small = innerWidth <= 820, RES = small ? 900 : 1300, rows = small ? 5 : 6, dw = small ? 112 : 144, dh = dw * 1.25, street = 6, c0 = RES / 2;
+  const small = innerWidth <= 820, RES = small ? 900 : 1300, rows = 5, dw = small ? 112 : 164, dh = dw * 1.25, street = 6, c0 = RES / 2;
   const disc = blank(RES), lit = blank(RES), lg = lit.getContext('2d'), dies = [];
   {
     const g = disc.getContext('2d', { willReadFrequently: true }), tiles = WORKS.map((w) => art(w, dw, dh, small ? 1.1 : 1));
@@ -98,7 +98,7 @@
     for (let j = 0, n = 0; j < rows; j++) for (let i = -5; i < 5; i++) {
       const x = c0 + i * (dw + street) + street / 2, y = c0 + (j - rows / 2) * (dh + street) + street / 2;
       if (Math.max(...[[0, 0], [dw, 0], [0, dh], [dw, dh]].map(([a, b]) => Math.hypot(x + a - c0, y + b - c0))) > c0 - 16) continue;
-      const k = n++ * 7 % WORKS.length; // keeps matching drawings apart
+      const k = (n++ * 2 + j * 11) % WORKS.length; // keeps matching drawings apart
       g.fillStyle = 'rgb(20,2,0)'; g.fillRect(x - street, y - street, dw + street * 2, dh + street * 2);
       dies.push({ x: x + dw / 2, y: y + dh / 2, k });
     }
@@ -162,11 +162,20 @@
   };
   const hero = scene($('[data-wafer]'), {
     px: 1.9e6,
-    // The whole wafer fits between the description and the right edge of the page
-    size(s) { const r = scope.getBoundingClientRect(), c = getComputedStyle(scope).gridTemplateColumns.split(' ').map(parseFloat); s.clear = r.left + c[0] + c[1] + 18; s.right = s.W - r.left; },
+    size(s) {
+      const edge = s.cv.getBoundingClientRect(), r = scope.getBoundingClientRect(), c = getComputedStyle(scope).gridTemplateColumns.split(' ').map(parseFloat);
+      s.clear = r.left + c[0] + c[1] + 36; s.right = s.W - r.left;
+      const h1 = $('h1'), words = document.createRange(); words.selectNodeContents(h1); s.name = words.getBoundingClientRect().right + 20; s.line = h1.getBoundingClientRect().top - edge.top + h1.offsetHeight / 2;
+    },
+    // As big as fits beside the name and the description. The bare rim may run off the right
+    // edge, the dies (0.79 of the radius) may not, and the foot hangs below the header
     frame(s) {
-      const big = innerWidth > 820;
-      s.r = big ? Math.min((s.H - 84) / 2, Math.max(150, (s.W - s.clear - 32) / 2)) : Math.min(s.W * 0.47, s.H * 0.47); s.cx = big ? Math.max(Math.min(s.right + 36, s.W - 14) - s.r, s.clear + s.r + 18) : s.W * 0.5; s.cy = big ? 54 + s.r + (s.H - 84 - s.r * 2) * 0.4 : s.H * 0.49; s.big = big;
+      s.big = innerWidth > 820;
+      if (!s.big) { s.r = Math.min(s.W * 0.47, s.H * 0.47); s.cx = s.W * 0.5; s.cy = s.H * 0.49; return; }
+      const H = s.H - 96, fit = (H - 14) / 2;
+      s.r = Math.min(fit, Math.max(150, (s.W - s.clear - 8) / 1.79)); s.cy = 54 + s.r + (fit - s.r) * 0.8;
+      const up = s.cy - s.line, name = s.name + Math.sqrt(Math.max(0, s.r * s.r - up * up));
+      s.cx = Math.max(s.clear + s.r, Math.min(s.W - s.r * 0.79 - 8, Math.max(name, Math.min(s.right + 36, s.W - 14) - s.r)));
     },
     toPage(s, d) {
       const z = s.r * 2 / RES, u = d.x * z - s.r, v = d.y * z - s.r, c = Math.cos(s.q.a), n = Math.sin(s.q.a), m = (u * c + v * n) * s.q.k, o = -u * n + v * c;
@@ -201,7 +210,7 @@
   const settle = () => { $('.hero').style.setProperty('--wafer-top', `${$('.tag').offsetTop + $('.tag').offsetHeight + 8}px`); };
   // Keep room for the longest description so nothing moves as it changes
   const text = scope.querySelector('div'), room = () => { const k = shown < 0 ? 0 : shown; let most = 0; text.style.minHeight = 0; WORKS.forEach((w, i) => { fill(i); most = Math.max(most, text.scrollHeight); }); fill(k); text.style.minHeight = most + 'px'; };
-  settle(); room(); addEventListener('resize', () => { settle(); room(); }); if (document.fonts) document.fonts.ready.then(() => { settle(); room(); wake(); });
+  settle(); room(); addEventListener('resize', () => { settle(); room(); }); if (document.fonts) document.fonts.ready.then(() => { settle(); room(); if (hero.W) { hero.size(hero); hero.draw(hero, 0); } wake(); });
   // Touch: the first tap on a die shows it, the second opens it
   $('.hero').addEventListener('pointerdown', (e) => {
     point(e); locate(hero); const hit = hero.near && hero.under(hero);
@@ -259,7 +268,7 @@
   // The same wafer rising behind the footer
   scene($('[data-rise]'), {
     px: 7e5,
-    draw(s) { const r = Math.max(s.W * 0.42, 300); s.g.clearRect(0, 0, s.W, s.H); aim(s, s.W / 2, s.H, s.W * 0.5); shine(lg, lx, ly); place(s.g, s.W / 2, r + 20, r, lx, Math.abs(ly) * 0.3); },
+    draw(s) { const r = Math.max(s.W * 0.34, 300); s.g.clearRect(0, 0, s.W, s.H); aim(s, s.W / 2, s.H, s.W * 0.5); shine(lg, lx, ly); place(s.g, s.W / 2, r + 20, r, lx, Math.abs(ly) * 0.3); },
   });
   calm.addEventListener('change', wake);
 })();
