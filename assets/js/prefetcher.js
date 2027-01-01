@@ -21,7 +21,7 @@
     const el = document.querySelector(a.hash), patent = el.matches('.pat');
     const venue = patent ? el.querySelector('.s').textContent : el.querySelector('.v').firstChild.textContent.trim();
     return {
-      kind: el.dataset.kind || (patent ? 'Patent' : 'Paper'), year: (venue.match(/\b20[12]\d\b/g) || ['']).pop(),
+      kind: `${el.dataset.kind || (patent ? 'Patent' : 'Paper')}, ${a.dataset.level.toLowerCase()} level`, year: (venue.match(/\b20[12]\d\b/g) || ['']).pop(),
       title: el.querySelector('.t').textContent, by: patent ? '' : shorten(el.querySelector('.s').textContent), venue,
     };
   });
