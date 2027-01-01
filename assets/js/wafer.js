@@ -49,7 +49,7 @@
     };
   };
   const blank = (w, h = w) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
-  const art = (work, w, h, u) => { const a = window.dieArt(Math.round(w), Math.round(h), u, 7); a.block(work.draw, 0, 0, a.canvas.width, a.canvas.height, 30); return a.canvas; };
+  const art = (kind, w, h, u, seed = 7) => { const a = window.dieArt(Math.round(w), Math.round(h), u, seed); a.block(kind, 0, 0, a.canvas.width, a.canvas.height, 30); return a.canvas; };
 
   // Every canvas is a scene. Only those on screen are drawn, and all rest when nobody is there
   const mouse = { x: -9999, y: -9999, until: 0, touch: false };
@@ -88,28 +88,29 @@
   document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') mouse.until = 0; });
   addEventListener('scroll', wake, { passive: true }); addEventListener('focusin', wake);
 
-  // One wafer, built once and shared by the top and the bottom of the page
-  const small = innerWidth <= 820, RES = small ? 900 : 1300, rows = 5, dw = small ? 112 : 164, dh = dw * 1.25, street = 6, c0 = RES / 2;
-  const disc = blank(RES), lit = blank(RES), lg = lit.getContext('2d'), dies = [];
-  {
-    const g = disc.getContext('2d', { willReadFrequently: true }), tiles = WORKS.map((w) => art(w, dw, dh, small ? 1.1 : 1));
-    // Only whole dies are printed, in rows that fit the disc; the rest is bare film
-    g.fillStyle = 'rgb(44,6,0)'; g.fillRect(0, 0, RES, RES);
-    for (let j = 0, n = 0; j < rows; j++) for (let i = -5; i < 5; i++) {
-      const x = c0 + i * (dw + street) + street / 2, y = c0 + (j - rows / 2) * (dh + street) + street / 2;
-      if (Math.max(...[[0, 0], [dw, 0], [0, dh], [dw, dh]].map(([a, b]) => Math.hypot(x + a - c0, y + b - c0))) > c0 - 16) continue;
-      const k = (n++ * 2 + j * 11) % WORKS.length; // keeps matching drawings apart
-      g.fillStyle = 'rgb(20,2,0)'; g.fillRect(x - street, y - street, dw + street * 2, dh + street * 2);
-      dies.push({ x: x + dw / 2, y: y + dh / 2, k });
+  // A wafer. Whole dies carry a project and the places cut by its edge a plain pattern. `right`
+  // and `below` count the columns and rows past the center that the page shows; beyond them
+  // there is only film, so that no drawing is ever cut by the edge of the page
+  const STREET = 6;
+  const wafer = (RES, dw, right = 99, below = 99) => {
+    const c0 = RES / 2, dh = dw * 1.25, pw = dw + STREET, ph = dh + STREET, dies = [], disc = blank(RES), g = disc.getContext('2d', { willReadFrequently: true });
+    const tiles = WORKS.map((w) => art(w.draw, dw, dh, 1)), plain = [3, 11, 29, 47, 71].map((n) => art('mosaic', dw, dh, 1, n * 911));
+    g.fillStyle = 'rgb(20,2,0)'; g.fillRect(0, 0, RES, RES);
+    const rows = Math.ceil(c0 / ph), cols = Math.ceil(c0 / pw);
+    for (let j = -rows, n = 0, m = 0; j <= Math.min(rows, below); j++) for (let i = -cols; i < Math.min(cols, right); i++) {
+      const x = c0 + i * pw + STREET / 2, y = c0 + (j - 0.5) * ph + STREET / 2, far = [[0, 0], [dw, 0], [0, dh], [dw, dh]].map(([a, b]) => Math.hypot(x + a - c0, y + b - c0));
+      if (Math.max(...far) < c0 - 16) { const k = (n++ * 11 + (j + rows) * 4) % WORKS.length; dies.push({ x: x + dw / 2, y: y + dh / 2, k }); g.drawImage(tiles[k], Math.round(x), Math.round(y)); }
+      else if (Math.min(...far) < c0) g.drawImage(plain[m++ % plain.length], Math.round(x), Math.round(y));
     }
-    for (const d of dies) g.drawImage(tiles[d.k], Math.round(d.x - dw / 2), Math.round(d.y - dh / 2));
     // Round edge with a bare rim, and the notch that tells which way up a wafer is
     g.strokeStyle = 'rgb(150,26,0)'; g.lineWidth = 6; g.beginPath(); g.arc(c0, c0, c0 - 12, 0, TAU); g.stroke();
     const id = g.getImageData(0, 0, RES, RES);
     for (let y = 0; y < RES; y++) for (let x = 0; x < RES; x++) if (Math.hypot(x - c0, y - c0) > c0 - 9 || (y > RES - 30 && Math.abs(x - c0) < (y - RES + 30) / 2)) id.data[(y * RES + x) * 4 + 3] = 0;
     g.putImageData(id, 0, 0);
-  }
-  const shine = surface(disc, 1, 0, 0);
+    const lit = blank(RES), lg = lit.getContext('2d'), paint = surface(disc, 1, 0, 0);
+    return { RES, dw, dh, dies, disc, lit, shine: (lx, ly) => paint(lg, lx, ly) };
+  };
+  const whole = wafer(900, 112);
   let lx = 0.5, ly = -0.35;
   const aim = (s, cx, cy, r, still) => {
     const k = calm.matches ? 1 : 0.07;
@@ -118,26 +119,26 @@
   };
   const FANS = [[0, 0.8], [0.05, 0.22], [0.11, 0], [0.2, 0.26], [0.25, 0.5], [0.3, 0.18], [0.38, 0], [0.45, 0.24], [0.5, 0.7], [0.55, 0.2], [0.62, 0], [0.7, 0.24], [0.75, 0.5], [0.8, 0.18], [0.88, 0], [0.95, 0.24], [1, 0.8]];
   // Tilting squashes the disc toward the light and shows its edge
-  const place = (g, cx, cy, r, lx, ly) => {
-    const a = Math.atan2(ly, lx), q = Math.min(1, Math.hypot(lx, ly)), k = 1 - q * 0.075;
+  const tilt = (lx, ly) => { const q = Math.min(1, Math.hypot(lx, ly)); return { a: Math.atan2(ly, lx), q, k: 1 - q * 0.06 }; };
+  const place = (g, wf, cx, cy, r, lx, ly) => {
+    const { a, q, k } = tilt(lx, ly);
     const rim = (d, color) => { g.save(); g.translate(cx + Math.cos(a) * d, cy + Math.sin(a) * d); g.rotate(a); g.scale(k, 1); g.fillStyle = color; g.beginPath(); g.arc(0, 0, r * 0.984, 0, TAU); g.fill(); g.restore(); };
     g.save(); g.shadowColor = 'rgba(60,46,90,.34)'; g.shadowBlur = 46; g.shadowOffsetX = -Math.cos(a) * 20; g.shadowOffsetY = 34 - Math.sin(a) * 14; rim(0, '#8d899b'); g.restore();
     rim(-7 * q, '#6e6a7d'); rim(-3.5 * q, '#e9e7f0');
-    g.save(); g.translate(cx, cy); g.rotate(a); g.scale(k, 1); g.rotate(-a); g.beginPath(); g.arc(0, 0, r * 0.979, 0, TAU); g.clip(); g.drawImage(lit, -r, -r, r * 2, r * 2);
+    g.save(); g.translate(cx, cy); g.rotate(a); g.scale(k, 1); g.rotate(-a); g.beginPath(); g.arc(0, 0, r * 0.979, 0, TAU); g.clip(); g.drawImage(wf.lit, -r, -r, r * 2, r * 2);
     // Bright fans where the pattern faces the light, and the reflection of the lamp
     const fan = g.createConicGradient(a, 0, 0); for (const [p, v] of FANS) fan.addColorStop(p, `rgba(255,255,255,${v * q})`);
     g.globalCompositeOperation = 'soft-light'; g.fillStyle = fan; g.fillRect(-r, -r, r * 2, r * 2);
     const hx = lx * r * 0.62, hy = ly * r * 0.62, lamp = g.createRadialGradient(hx, hy, 0, hx, hy, r * 0.62);
     lamp.addColorStop(0, 'rgba(255,250,240,.4)'); lamp.addColorStop(0.35, 'rgba(255,240,250,.13)'); lamp.addColorStop(1, 'rgba(255,255,255,0)');
     g.globalCompositeOperation = 'screen'; g.fillStyle = lamp; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
-    return { a, k };
   };
 
   // A single die up close
   const closeUp = (cv, work, i) => scene(cv, {
     work,
     size(s) {
-      const z = Math.min(2, s.k), m = art(s.work, s.W * z, s.H * z, z);
+      const z = Math.min(2, s.k), m = art(s.work.draw, s.W * z, s.H * z, z);
       s.paint = surface(m, 0.62, (i % 5 - 2) * 0.16, (i % 3 - 1) * 0.2); s.m = blank(m.width, m.height); s.a ??= 0.4; s.b ??= 0.3;
     },
     draw(s) {
@@ -163,36 +164,42 @@
   const hero = scene($('[data-wafer]'), {
     px: 1.9e6,
     size(s) {
-      const edge = s.cv.getBoundingClientRect(), r = scope.getBoundingClientRect(), c = getComputedStyle(scope).gridTemplateColumns.split(' ').map(parseFloat);
-      s.clear = r.left + c[0] + c[1] + 36; s.right = s.W - r.left;
-      const h1 = $('h1'), words = document.createRange(); words.selectNodeContents(h1); s.name = words.getBoundingClientRect().right + 20; s.line = h1.getBoundingClientRect().top - edge.top + h1.offsetHeight / 2;
-    },
-    // As big as fits beside the name and the description. The bare rim may run off the right
-    // edge, the dies (0.79 of the radius) may not, and the foot hangs below the header
-    frame(s) {
       s.big = innerWidth > 820;
+      if (!s.big) { s.wf = whole; return; }
+      const r = scope.getBoundingClientRect(), c = getComputedStyle(scope).gridTemplateColumns.split(' ').map(parseFloat), room = s.W - (r.left + c[0] + c[1] + 36);
+      // The page cuts the wafer below the row after the middle one, and after as many columns as fit
+      const DW = 112, P = (DW + STREET) / 650, low = (DW * 1.25 + STREET) * 1.5 / 650, tall = (s.H - 54) / (1 + low);
+      let n = 5; while (n > 2 && room / (1 + n * P) < tall * 0.93) n--;
+      s.r = Math.min(tall, room / (1 + n * P)); s.n = n;
+      if (s.cols !== n) { s.cols = n; s.wf = wafer(1300, DW, n, 1); chosen = null; }
+      s.x0 = s.W - n * P * s.r; s.y0 = s.H - low * s.r;
+    },
+    frame(s) {
+      s.q = tilt(lx, ly);
       if (!s.big) { s.r = Math.min(s.W * 0.47, s.H * 0.47); s.cx = s.W * 0.5; s.cy = s.H * 0.49; return; }
-      const H = s.H - 96, fit = (H - 14) / 2;
-      s.r = Math.min(fit, Math.max(150, (s.W - s.clear - 8) / 1.79)); s.cy = 54 + s.r + (fit - s.r) * 0.8;
-      const up = s.cy - s.line, name = s.name + Math.sqrt(Math.max(0, s.r * s.r - up * up));
-      s.cx = Math.max(s.clear + s.r, Math.min(s.W - s.r * 0.79 - 8, Math.max(name, Math.min(s.right + 36, s.W - 14) - s.r)));
+      s.cx = s.x0; s.cy = s.y0;
+      // Tilting moves the dies a little: shift the wafer so the outermost ones still end at the page edge
+      const { dw, dh, dies } = s.wf; let x = 0, y = 0;
+      for (const d of dies) for (const i of [-1, 1]) for (const j of [-1, 1]) { const p = s.toPage(s, { x: d.x + i * dw / 2, y: d.y + j * dh / 2 }); x = Math.max(x, p[0]); y = Math.max(y, p[1]); }
+      s.cx += s.W - 5 - x; s.cy += s.H - 5 - y;
     },
     toPage(s, d) {
-      const z = s.r * 2 / RES, u = d.x * z - s.r, v = d.y * z - s.r, c = Math.cos(s.q.a), n = Math.sin(s.q.a), m = (u * c + v * n) * s.q.k, o = -u * n + v * c;
+      const z = s.r * 2 / s.wf.RES, u = d.x * z - s.r, v = d.y * z - s.r, c = Math.cos(s.q.a), n = Math.sin(s.q.a), m = (u * c + v * n) * s.q.k, o = -u * n + v * c;
       return [s.cx + m * c - o * n, s.cy + m * n + o * c];
     },
     under(s) {
-      const z = s.r * 2 / RES; let best = 0.54, hit = null;
-      for (const d of dies) { const p = s.toPage(s, d), e = Math.max(Math.abs(p[0] - s.x) / dw, Math.abs(p[1] - s.y) / dh) / z; if (e < best) { best = e; hit = d; } }
+      const z = s.r * 2 / s.wf.RES; let best = 0.54, hit = null;
+      for (const d of s.wf.dies) { const p = s.toPage(s, d), e = Math.max(Math.abs(p[0] - s.x) / s.wf.dw, Math.abs(p[1] - s.y) / s.wf.dh) / z; if (e < best) { best = e; hit = d; } }
       return hit;
     },
     draw(s) {
-      s.frame(s); const g = s.g; aim(s, s.cx, s.cy, s.r * 1.05); shine(lg, lx, ly);
-      g.clearRect(0, 0, s.W, s.H); s.q = place(g, s.cx, s.cy, s.r, lx, ly);
-      const z = s.r * 2 / RES, w = dw * z + 6, h = dh * z + 6;
-      const inside = (d) => { const p = s.toPage(s, d); return p[0] + w / 2 < s.W - 6 && p[1] + h / 2 + 34 < s.H; };
+      if (!s.r) s.frame(s);
+      const g = s.g, wf = s.wf; aim(s, s.big ? s.x0 : s.W / 2, s.big ? s.y0 : s.H / 2, s.r * 1.05); s.frame(s); wf.shine(lx, ly);
+      g.clearRect(0, 0, s.W, s.H); place(g, wf, s.cx, s.cy, s.r, lx, ly);
+      const z = s.r * 2 / wf.RES, w = wf.dw * z + 6, h = wf.dh * z + 6;
+      const inside = (d) => { const p = s.toPage(s, d); return p[0] + w / 2 < s.W + 6 && p[1] + h / 2 + 34 < s.H; };
       // Nobody pointing: visit the dies in turn
-      const tour = () => { const vis = dies.filter(inside); return vis[(t / 4.5 | 0) * 7 % Math.max(1, vis.length)]; };
+      const tour = () => { const vis = wf.dies.filter(inside); return vis[(t / 4.5 | 0) * 7 % Math.max(1, vis.length)]; };
       if (document.activeElement === pick && pick.matches(':focus-visible')) chosen ||= tour();
       // A tapped die stays chosen while the page scrolls; a cursor always has the die below it
       else if (mouse.touch && performance.now() < mouse.until) chosen ||= tour();
@@ -221,7 +228,7 @@
   // Twenty-five wafers in a carrier; the one under the cursor lifts out
   const SM = 380, NV = 9, sm = blank(SM), tint = Array.from({ length: NV }, () => blank(SM)), up = Array(25).fill(0);
   {
-    const g = sm.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(disc, 0, 0, SM, SM);
+    const g = sm.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(whole.disc, 0, 0, SM, SM);
   }
   const shineS = surface(sm, 1, 0, 0);
   scene($('[data-rack]'), {
@@ -268,7 +275,7 @@
   // The same wafer rising behind the footer
   scene($('[data-rise]'), {
     px: 7e5,
-    draw(s) { const r = Math.max(s.W * 0.34, 300); s.g.clearRect(0, 0, s.W, s.H); aim(s, s.W / 2, s.H, s.W * 0.5); shine(lg, lx, ly); place(s.g, s.W / 2, r + 20, r, lx, Math.abs(ly) * 0.3); },
+    draw(s) { const r = Math.max(s.W * 0.5, 300); s.g.clearRect(0, 0, s.W, s.H); aim(s, s.W / 2, s.H, s.W * 0.5); whole.shine(lx, ly); place(s.g, whole, s.W / 2, r + 20, r, lx, Math.abs(ly) * 0.3); },
   });
   calm.addEventListener('change', wake);
 })();

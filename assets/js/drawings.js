@@ -55,6 +55,21 @@
       for (const X of [x + 2 * q, x + w - 2 * q - mw]) for (let k = 0; k < 3; k++) px(X, cy + k * c / 3, mw, c / 3 - q, t + 12, 20);
     };
     const draw = {
+      // Plain circuit blocks, for the places on a wafer where a whole die does not fit
+      mosaic(x, y, w, h, t) {
+        px(x, y, w, h, t, 2);
+        const cell = (x, y, w, h) => {
+          const kind = R(), c = t - 24 + R() * 84; px(x, y, w, h, c, 8);
+          if (kind < 0.45) { const nx = 2 + (R() * 4 | 0), ny = 2 + (R() * 5 | 0), a = w / nx, b = h / ny; if (a > 3 * q && b > 3 * q) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) px(x + i * a + q / 2, y + j * b + q / 2, a - q, b - q, c + R() * 14, 12 + R() * 3); }
+          else if (kind < 0.8) { const n = 4 + (R() * 7 | 0), up = R() > 0.5; for (let i = 0; i < n; i += 2) up ? px(x + i * w / n, y, w / n, h, c + 36, 14) : px(x, y + i * h / n, w, h / n, c + 36, 14); }
+        };
+        const cut = (x, y, w, h, d) => {
+          if (!d || (d < 3 && R() < 0.16)) return cell(x + q / 2, y + q / 2, w - q, h - q);
+          const f = 0.3 + R() * 0.4;
+          if (w * 1.15 > h) { cut(x, y, w * f, h, d - 1); cut(x + w * f, y, w * (1 - f), h, d - 1); } else { cut(x, y, w, h * f, d - 1); cut(x, y + h * f, w, h * (1 - f), d - 1); }
+        };
+        cut(x + q, y + q, w - 2 * q, h - 2 * q, 4);
+      },
       // Rows of standard cells: supply rails, diffusion, poly gates, contacts, and the
       // small bright crosses of nanoantennas
       transistors(x, y, w, h) {
