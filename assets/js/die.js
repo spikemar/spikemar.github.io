@@ -94,7 +94,7 @@
       const k = Math.min(bw / w, bh / h), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.imageSmoothingEnabled = k > 1.6;
       q.drawImage(die, bx + (bw - w * k) / 2, by + (bh - h * k) / 2, w * k, h * k, 0, 0, c.width, c.height);
     }
-    const f = root.querySelector('[data-strip]'); f.width = W; f.height = Math.round(72 * W / Math.max(1, f.clientWidth));
+    const f = root.querySelector('[data-strip]'); f.width = W; f.height = Math.round(48 * W / Math.max(1, f.clientWidth));
     f.getContext('2d').drawImage(die, 0, H * 0.3, W, f.height, 0, 0, W, f.height);
   };
   const tick = (now) => {
