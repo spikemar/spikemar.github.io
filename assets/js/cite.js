@@ -14,6 +14,9 @@
       title: 'Puppeteer: A Random Forest Based Manager for Hardware Prefetchers Across the Memory Hierarchy',
       author: "Eris, Furkan and Louis, Marcia and Eris, Kubra and Abell{\\'a}n, Jos{\\'e} and Joshi, Ajay",
       journal: 'ACM Transactions on Architecture and Code Optimization', volume: 20, number: 1, articleno: 19, year: 2022, doi: '10.1145/3570304' }],
+    thesis: ['phdthesis', 'eris2022thesis', {
+      title: 'Leveraging Machine Learning for Managing Prefetchers and Designing Secure Standard Cells',
+      author: 'Eris, Furkan', school: 'Boston University', year: 2022, url: 'https://hdl.handle.net/2144/44479' }],
     forests: ['inproceedings', 'eris2021forests', {
       title: 'Custom Tailored Suite of Random Forests for Prefetcher Adaptation',
       author: 'Eris, Furkan and Louis, Marcia and Canakci, Sadullah and Abellan, Jose and Joshi, Ajay',

@@ -24,11 +24,11 @@ gtag('config', 'G-SZC1FM6NNJ');
 {"@context":"https://schema.org","@type":"Person","name":"Furkan Eris","url":"https://erisfurkan.com/","image":"https://erisfurkan.com/assets/img/furkan-eris.jpg","jobTitle":"Researcher","worksFor":{"@type":"Organization","name":"AMD"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"Boston University"},{"@type":"CollegeOrUniversity","name":"Bogazici University"}],"sameAs":["https://github.com/spikemar","https://www.linkedin.com/in/furkan-eris","https://scholar.google.com/citations?user=IHDxIN0AAAAJ"]}
 </script>
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=4">
-<script src="assets/js/die.js?v=4" defer></script>
-<script src="assets/js/prefetcher.js?v=4" defer></script>
-<script src="assets/js/cite.js?v=4" defer></script>
-<script src="assets/js/events.js?v=4" defer></script>
+<link rel="stylesheet" href="assets/css/site.css?v=5">
+<script src="assets/js/die.js?v=5" defer></script>
+<script src="assets/js/prefetcher.js?v=5" defer></script>
+<script src="assets/js/cite.js?v=5" defer></script>
+<script src="assets/js/events.js?v=5" defer></script>
 </head>
 <body>
 <header style="padding: 10px clamp(18px, 4vw, 56px) 22px">
@@ -42,11 +42,13 @@ gtag('config', 'G-SZC1FM6NNJ');
 <p style="margin: 0; max-width: 270px; font-size: 15px; line-height: 1.4; text-wrap: balance">Computer systems design from the circuit level to the system level.</p>
 </div>
 </header>
+<div class="stage">
 <div class="die" style="position: relative; height: 440px; background: #1d1033">
 <canvas data-die="1" role="img" aria-label="Illustrated die shot of a chip whose blocks are papers and patents" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
 <canvas class="fetch" data-fetch="1" aria-hidden="true"></canvas>
-<a class="blk" href="#astra" aria-label="ASTRA-sim 3.0" style="left: 0; top: 7%; width: 22%; height: 50%"><span class="lb">ASTRA-sim 3.0</span></a>
-<a class="blk" href="#atomics" aria-label="Fabric atomics patent" style="left: 0; top: 57%; width: 22%; height: 36%"><span class="lb">Fabric atomics</span></a>
+<a class="blk" href="#astra" aria-label="ASTRA-sim 3.0" style="left: 0; top: 7%; width: 22%; height: 32%"><span class="lb">ASTRA-sim 3.0</span></a>
+<a class="blk" href="#thesis" aria-label="Secure standard cells, PhD thesis" style="left: 0; top: 39%; width: 22%; height: 26%"><span class="lb">Secure standard cells</span></a>
+<a class="blk" href="#atomics" aria-label="Fabric atomics patent" style="left: 0; top: 65%; width: 22%; height: 28%"><span class="lb">Fabric atomics</span></a>
 <a class="blk" href="#puppeteer" aria-label="Puppeteer" style="left: 22%; top: 7%; width: 26%; height: 38%"><span class="lb">Puppeteer</span></a>
 <a class="blk" href="#forests" aria-label="Random forests for prefetchers" style="left: 22%; top: 45%; width: 26%; height: 20%"><span class="lb">Random forests for prefetchers</span></a>
 <a class="blk" href="#invariant" aria-label="Invariant statistics patent" style="left: 22%; top: 65%; width: 26%; height: 28%"><span class="lb">Invariant statistics</span></a>
@@ -60,9 +62,11 @@ gtag('config', 'G-SZC1FM6NNJ');
 <a class="blk" href="#barc" aria-label="Dark silicon, BARC" style="left: 82%; top: 63%; width: 18%; height: 13%"><span class="lb">Dark silicon, BARC</span></a>
 <a class="blk" href="#config" aria-label="Configuration selection patent" style="left: 82%; top: 76%; width: 18%; height: 17%"><span class="lb">Configuration selection</span></a>
 </div>
+<div class="card" aria-hidden="true" hidden><canvas></canvas><p class="meta"><span class="kind"></span><span class="year"></span></p><p class="ct"></p><p class="by"></p><p class="ve"></p></div>
+</div>
 <div class="cap">
-<p class="s" style="max-width: 760px">Each block of this die is a paper or a patent. Pick one to jump to it. As you move, a small prefetcher guesses your path and wires it up ahead of you: <span class="key hit">gold</span> where it guessed right, <span class="key miss">red</span> where it missed.</p>
-<p class="s rate">Hit rate <span data-rate="1">0%</span></p>
+<p class="s" style="max-width: 700px">Each block of this chip is a paper, a patent or my thesis. <span class="mouse">Point at one to power it up, click to jump to it.</span><span class="tap">Tap one to power it up, tap again to jump to it.</span> A small prefetcher guesses which block you will visit next and warms it up.</p>
+<p class="s rate"></p>
 </div>
 
 <main style="padding: 0 clamp(18px, 4vw, 56px); display: flex; flex-direction: column; gap: 56px; margin-top: 44px">
@@ -100,6 +104,7 @@ gtag('config', 'G-SZC1FM6NNJ');
 <article class="pap" id="astra"><canvas data-b="0" aria-hidden="true"></canvas><div><h3 class="t">ASTRA-sim 3.0: Next-Level Distributed Machine Learning Simulations via High-Fidelity GPU and Infrastructure Modeling</h3><p class="s" style="margin-top: 4px">William Won, Jinsun Yoo, Tuan Ta, Moumita Dey, Andy Balogh, Pradosh Datta, <b>Furkan Eris</b>, Conor Green, Winston Liu, Changhai Man, Kingshuk Mandal, Amos Rai, Vinay Ramakrishnaiah, Ruchi Shah, David Sidler, Harsh Sikhwal, Hanjiang Wu, Tushar Krishna, Bradford M. Beckmann</p></div><p class="s v">arXiv preprint arXiv:2606.10440, 2026<br><a href="https://arxiv.org/pdf/2606.10440">PDF</a></p></article>
 <article class="pap" id="photonic"><canvas data-b="1" aria-hidden="true"></canvas><div><h3 class="t">An Electro-Photonic System for Accelerating Deep Neural Networks</h3><p class="s" style="margin-top: 4px">Cansu Demirkiran, <b>Furkan Eris</b>, Gongyu Wang, Jonathan Elmhurst, Nick Moore, Nicholas C. Harris, Ayon Basumallik, Vijay Janapa Reddi, Ajay Joshi, and Darius Bunandar</p></div><p class="s v">ACM Journal on Emerging Technologies in Computing Systems (JETC), 2023<br><a href="https://dl.acm.org/doi/10.1145/3606949">ACM</a>, <a href="https://arxiv.org/pdf/2109.01126.pdf">PDF</a></p></article>
 <article class="pap" id="puppeteer"><canvas data-b="2" aria-hidden="true"></canvas><div><h3 class="t">Puppeteer: A Random Forest Based Manager for Hardware Prefetchers Across the Memory Hierarchy</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b>, Marcia Louis, Kubra Eris, José Abellán, Ajay Joshi</p></div><p class="s v">ACM Transactions on Architecture and Code Optimization (TACO), vol. 20, no. 1, article 19, Dec. 2022<br><a href="https://dl.acm.org/doi/10.1145/3570304">ACM</a>, <a href="https://arxiv.org/pdf/2201.12027">PDF</a></p></article>
+<article class="pap" id="thesis" data-kind="PhD thesis"><canvas data-b="14" aria-hidden="true"></canvas><div><h3 class="t">Leveraging Machine Learning for Managing Prefetchers and Designing Secure Standard Cells</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b></p><p class="s" style="margin-top: 4px">Uses reinforcement learning to place nanoantennas inside standard cells, at the transistor level, so chips can be checked for hardware Trojans.</p></div><p class="s v">PhD dissertation, Boston University, 2022<br><a href="https://hdl.handle.net/2144/44479">BU record</a></p></article>
 <article class="pap" id="forests"><canvas data-b="3" aria-hidden="true"></canvas><div><h3 class="t">Custom Tailored Suite of Random Forests for Prefetcher Adaptation</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b>, Marcia Louis, Sadullah Canakci, Jose Abellan, Ajay Joshi</p></div><p class="s v">The International Symposium on Computer Architecture (ISCA-MLArchSys), 2021<br><a href="https://sites.google.com/view/mlarchsys/">Website</a>, <a href="https://people.bu.edu/joshi/files/puppeteer_mlarchsys_2021.pdf">PDF</a></p></article>
 <article class="pap" id="directfuzz"><canvas data-b="4" aria-hidden="true"></canvas><div><h3 class="t">DirectFuzz: Automated Test Generation for RTL Designs using Directed Graybox Fuzzing</h3><p class="s" style="margin-top: 4px">Sadullah Canakci, Leila Delshadtehrani, <b>Furkan Eris</b>, Michael Taylor, Manuel Egele, Ajay Joshi</p></div><p class="s v">Design Automation Conference (DAC), pp. 529-534, IEEE, 2021<br><a href="https://people.bu.edu/joshi/files/Hardware_Fuzzing_DAC_2021.pdf">PDF</a></p></article>
 <article class="pap" id="tcad"><canvas data-b="5" aria-hidden="true"></canvas><div><h3 class="t">Cross-Layer Co-Optimization of Network Design and Chiplet Placement in 2.5D Systems</h3><p class="s" style="margin-top: 4px">Ayse Coskun, <b>Furkan Eris</b>, Ajay Joshi, Andrew B. Kahng, Yenai Ma, Aditya Narayan, Vaishnav Srinivas</p></div><p class="s v">IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems (TCAD), vol. 39, no. 12, pp. 5183-5196, Dec. 2020<br><a href="http://people.bu.edu/joshi/files/Ma_TCAD_2020.pdf">PDF</a></p></article>

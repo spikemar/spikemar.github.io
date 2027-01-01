@@ -1,7 +1,7 @@
 // Google Analytics events: which die blocks, papers, patents and profiles get opened
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a');
-  if (!a || typeof gtag !== 'function') return;
+  if (!a || e.defaultPrevented || typeof gtag !== 'function') return;
   const item = a.closest('.pap, .pat');
   if (a.matches('.blk')) gtag('event', 'die_block_click', { item_id: a.hash.slice(1) });
   else if (a.protocol === 'mailto:') gtag('event', 'email_click');
