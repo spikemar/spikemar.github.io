@@ -1,13 +1,13 @@
 /* The zoom page: a drawing pinned behind the page while the cards for each level scroll over it */
 html{scroll-behavior:smooth}
-.zoom>header{padding-block:10px}
+.zoom>header{position:absolute;z-index:2;left:0;right:0;max-width:none;padding-inline:max(clamp(18px,4vw,56px),calc(50vw - 680px + clamp(18px,4vw,56px)));padding-block:10px;background:#fff}
 .zoom .nav [aria-current]{color:var(--accent)}
 .zoom .home{margin-right:10px;font-family:'Bodoni Moda',Didot,Georgia,serif;font-size:21px;letter-spacing:-.02em}
-.zoom main{display:block;position:relative;padding:0;background:#ffd6e5}
+.zoom main{display:block;position:relative;padding:0;background:#14324a}
 .pin{position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh}
 .pin canvas{display:block;width:100%;height:100%}
 .lev{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;height:135vh;height:135svh;scroll-margin-top:-17.5vh;scroll-margin-top:-17.5svh;pointer-events:none}
-.lev:nth-of-type(1){height:auto;min-height:calc(100vh - 58px);min-height:calc(100svh - 58px);justify-content:space-between;padding-block:24px;scroll-margin-top:60px}
+.lev:nth-of-type(1){height:auto;min-height:100vh;min-height:100svh;justify-content:space-between;padding-block:82px 24px;scroll-margin-top:0}
 .card{width:min(100%,420px);box-sizing:border-box;padding:18px 22px 20px;background:#fff;pointer-events:auto}
 .card h1{margin:0;font-size:44px;line-height:1;letter-spacing:-.03em;text-wrap:balance}
 .card h1+p{margin-top:10px;font-size:15px;line-height:1.4;text-wrap:pretty}
@@ -19,12 +19,16 @@ html{scroll-behavior:smooth}
 .gauge a{display:grid;grid-template-columns:1fr 14px;gap:10px;align-items:center;justify-items:end;min-height:34px;text-decoration:none}
 .gauge i{justify-self:center;width:8px;height:8px;box-sizing:border-box;border:2px solid var(--ink)}
 .gauge a[aria-current=true]{color:var(--accent);font-weight:600}.gauge a[aria-current=true] i{width:14px;height:14px;border-color:var(--accent);background:var(--accent)}
+.gauge .up{margin-bottom:4px;border-bottom:1px solid var(--line)}.gauge .up svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.back{margin-top:12px;font-size:14px}
+/* Arriving through the wafer: the drawing is already there, the cards follow */
+@media(prefers-reduced-motion:no-preference){.landed .card,.landed .gauge,.landed .zoom>header{animation:land .5s .15s both}@keyframes land{from{opacity:0}}}
 .zoom footer{position:relative;z-index:2;margin:0}
 @media(max-width:820px){
 .zoom>header{padding-block:4px}.zoom>header .nav span+span{display:none}
 .gauge{display:none}
 .card{width:100%;padding:14px 16px 16px}.card h1{font-size:34px}.card h2{font-size:28px}.card article{margin-top:9px;padding-top:9px}
 .lev{justify-content:flex-end;padding-bottom:calc(17.5vh + 12px);padding-bottom:calc(17.5svh + 12px)}
-.lev:nth-of-type(1){min-height:130vh;min-height:130svh;padding-block:12px}
+.lev:nth-of-type(1){min-height:138vh;min-height:138svh;padding-block:108px 12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
