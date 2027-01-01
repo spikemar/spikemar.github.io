@@ -2,7 +2,7 @@
 (() => {
   const root = document;
   // Blocks of the die in percent: x, y, w, h, texture mix
-  const B = [[0,7,22,50,'d'],[48,7,14,54,'s'],[22,7,26,38,'l'],[22,45,26,20,'s'],[62,7,20,30,'l'],[62,37,20,32,'d'],[62,69,20,24,'s'],[82,41,18,22,'l'],[82,63,18,13,'s'],[0,57,22,36,'l'],[22,65,26,28,'d'],[82,7,18,34,'s'],[82,76,18,17,'d'],[48,61,14,32,'l']];
+  const B = [[0,7,22,32,'d'],[48,7,14,54,'s'],[22,7,26,38,'l'],[22,45,26,20,'s'],[62,7,20,30,'l'],[62,37,20,32,'d'],[62,69,20,24,'s'],[82,41,18,22,'l'],[82,63,18,13,'s'],[0,65,22,28,'l'],[22,65,26,28,'d'],[82,7,18,34,'s'],[82,76,18,17,'d'],[48,61,14,32,'l'],[0,39,22,26,'t']];
   const die = root.querySelector('[data-die]'), ctx = die.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   // Thin-film palette, a closed loop so the colour can slide with the light
@@ -58,6 +58,33 @@
       if (w * (0.8 + R() * 0.5) > h) { const a = (w * f) | 0; split(x, y, a - q, h, t, k, d - 1); split(x + a, y, w - a, h, t, k, d - 1); }
       else { const a = (h * f) | 0; split(x, y, w, a - q, t, k, d - 1); split(x, y + a, w, h - a, t, k, d - 1); }
     };
+    // Rows of standard cells drawn as layout: supply rails, diffusion, poly gates,
+    // contacts, and the small bright crosses of nanoantennas
+    const transistors = (x, y, w, h) => {
+      const rows = Math.max(2, Math.round(h / (36 * u))), rh = h / rows, pitch = Math.max(5, Math.round(7 * u)), q = Math.max(1, Math.round(u));
+      px(x, y, w, h, 232, 7);
+      for (let r = 0; r < rows; r++) {
+        const y0 = y + r * rh, p = y0 + rh * 0.2, n = y0 + rh * 0.58, dh = rh * 0.24;
+        for (let i = x + 2 * q; i < x + w - pitch * 2;) {
+          // One cell: a few gates wide, then a gap in the diffusion
+          const gates = 2 + (R() * 5 | 0), cw = Math.min((gates + 1) * pitch, x + w - i - 2 * q);
+          px(i, p, cw - 2 * q, dh, 92, 17); px(i, n, cw - 2 * q, dh, 176, 19);
+          for (let k = 1; k * pitch < cw - 2 * q; k++) {
+            const gx = i + k * pitch - q;
+            px(gx, p - 3 * q, 2 * q, n + dh - p + 6 * q, 52, 21);
+            for (const [cy, on] of [[p + dh / 2, R()], [n + dh / 2, R()]]) if (on > 0.25) px(gx - pitch / 2, cy - q, 2 * q, 2 * q, 110, 30);
+          }
+          if (R() > 0.35) px(i + pitch * 0.5, p + dh + 3 * q, cw * (0.3 + R() * 0.5), 2 * q, 206, 23);
+          if (R() > 0.5) {
+            const ax = i + cw * (0.25 + R() * 0.5), ay = (p + dh + n) / 2, a = 3 * q;
+            px(ax - a, ay - q / 2, 2 * a + q, q, 104, 31); px(ax, ay - a, q, 2 * a + q, 104, 31);
+          }
+          i += cw + q;
+        }
+        px(x, y0, w, 3 * q, 200, 22);
+      }
+      px(x, y + h - 3 * q, w, 3 * q, 200, 22);
+    };
     px(0, 0, W, H, 20, 3);
     // I/O ring: bond pads along both long edges
     const io = H * 0.07, pad = Math.round(15 * u);
@@ -67,7 +94,7 @@
     B.forEach((b, i) => {
       const e = Math.round(3 * u), x = Math.round(b[0] / 100 * W) + e, y = Math.round(b[1] / 100 * H) + e;
       const w = Math.round((b[0] + b[2]) / 100 * W) - x - e, h = Math.round((b[1] + b[3]) / 100 * H) - y - e;
-      split(x, y, w, h, i * 71 + 30, b[4], 5);
+      if (b[4] === 't') transistors(x, y, w, h); else split(x, y, w, h, i * 71 + 30, b[4], 5);
     });
     const d = g.getImageData(0, 0, W, H).data;
     T = new Uint8Array(W * H); L = new Uint16Array(W * H);
