@@ -23,55 +23,32 @@ gtag('config', 'G-SZC1FM6NNJ');
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Furkan Eris","url":"https://erisfurkan.com/","image":"https://erisfurkan.com/assets/img/furkan-eris.jpg","jobTitle":"Researcher","worksFor":{"@type":"Organization","name":"AMD"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"Boston University"},{"@type":"CollegeOrUniversity","name":"Bogazici University"}],"sameAs":["https://github.com/spikemar","https://www.linkedin.com/in/furkan-eris","https://scholar.google.com/citations?user=IHDxIN0AAAAJ"]}
 </script>
-<link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=6">
-<script src="assets/js/die.js?v=6" defer></script>
-<script src="assets/js/prefetcher.js?v=6" defer></script>
-<script src="assets/js/cite.js?v=6" defer></script>
-<script src="assets/js/events.js?v=6" defer></script>
+<link rel="preload" href="assets/fonts/bodoni-moda-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=7">
+<script src="assets/js/drawings.js?v=7" defer></script>
+<script src="assets/js/wafer.js?v=7" defer></script>
+<script src="assets/js/cite.js?v=7" defer></script>
+<script src="assets/js/events.js?v=7" defer></script>
 </head>
 <body>
-<header style="padding: 10px clamp(18px, 4vw, 56px) 22px">
-<nav class="nav" style="display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 14px">
-<a href="#patents">Patents</a><a href="#papers">Papers</a><a href="#experience">Experience</a><a href="#services">Services</a><a href="#awards">Awards</a><a href="https://github.com/spikemar/spikemar.github.io/blob/master/docs/cv.pdf">CV</a>
-<span class="gap" style="flex: 1 1 0"></span>
-<a href="mailto:furkan7@gmail.com">Email</a><a href="https://github.com/spikemar">GitHub</a><a href="https://www.linkedin.com/in/furkan-eris">LinkedIn</a><a href="https://scholar.google.com/citations?user=IHDxIN0AAAAJ&amp;hl=en">Google Scholar</a>
-</nav>
-<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 40px; margin-top: 14px">
-<h1 style="margin: 0; font-size: clamp(46px, 7.4vw, 108px); line-height: .88; font-weight: 300; letter-spacing: -.045em">Furkan Eris</h1>
-<p style="margin: 0; max-width: 270px; font-size: 15px; line-height: 1.4; text-wrap: balance">Computer systems design from the circuit level to the system level.</p>
+<header class="hero">
+<canvas data-wafer role="img" aria-label="A silicon wafer that shimmers in rainbow colors as it tilts. Each die on it is a paper, a patent or my thesis"></canvas>
+<a class="pick" href="#astra" aria-label="ASTRA-sim 3.0" hidden></a>
+<div class="wrap front">
+<nav class="nav"><span><a href="#patents">Patents</a><a href="#papers">Papers</a><a href="#experience">Experience</a><a href="#services">Services</a><a href="#awards">Awards</a><a href="https://github.com/spikemar/spikemar.github.io/blob/master/docs/cv.pdf">CV</a></span><span><a href="mailto:furkan7@gmail.com">Email</a><a href="https://github.com/spikemar">GitHub</a><a href="https://www.linkedin.com/in/furkan-eris">LinkedIn</a><a href="https://scholar.google.com/citations?user=IHDxIN0AAAAJ&amp;hl=en">Google Scholar</a></span></nav>
+<h1>Furkan<br>Eris</h1>
+<p class="tag">Computer systems design from the circuit level to the system level.</p>
+<div class="scope">
+<canvas aria-hidden="true"></canvas>
+<div aria-hidden="true"><p class="meta"><span class="kind"></span><span class="year"></span></p><p class="ct"></p><p class="by"></p><p class="ve"></p></div>
+<p class="hint s"><span class="mouse">Every die is a paper, a patent or my thesis, drawn at the scale it works at. Tilt the wafer with your cursor and click a die to go to it.</span><span class="tap">Every die is a paper, a patent or my thesis, drawn at the scale it works at. Tap one to see it, tap again to go to it.</span></p>
+</div>
 </div>
 </header>
-<div class="stage">
-<div class="die" style="position: relative; height: 440px; background: #1d1033">
-<canvas data-die="1" role="img" aria-label="Illustrated die shot of a chip whose blocks are papers and patents" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
-<canvas class="fetch" data-fetch="1" aria-hidden="true"></canvas>
-<a class="blk" href="#astra" data-level="Data center" aria-label="ASTRA-sim 3.0" style="left: 0; top: 7%; width: 22%; height: 32%"><span class="lb">ASTRA-sim 3.0</span></a>
-<a class="blk" href="#thesis" data-level="Transistor" aria-label="Secure standard cells, PhD thesis" style="left: 0; top: 39%; width: 22%; height: 26%"><span class="lb">Secure standard cells</span></a>
-<a class="blk" href="#atomics" data-level="Data center" aria-label="Fabric atomics patent" style="left: 0; top: 65%; width: 22%; height: 28%"><span class="lb">Fabric atomics</span></a>
-<a class="blk" href="#puppeteer" data-level="Core" aria-label="Puppeteer" style="left: 22%; top: 7%; width: 26%; height: 38%"><span class="lb">Puppeteer</span></a>
-<a class="blk" href="#forests" data-level="Core" aria-label="Random forests for prefetchers" style="left: 22%; top: 45%; width: 26%; height: 20%"><span class="lb">Random forests for prefetchers</span></a>
-<a class="blk" href="#invariant" data-level="Core" aria-label="Invariant statistics patent" style="left: 22%; top: 65%; width: 26%; height: 28%"><span class="lb">Invariant statistics</span></a>
-<a class="blk" href="#photonic" data-level="Device" aria-label="Electro-photonic system" style="left: 48%; top: 7%; width: 14%; height: 54%"><span class="lb">Electro-photonic system</span></a>
-<a class="blk" href="#trees" data-level="Core" aria-label="Decision trees patent" style="left: 48%; top: 61%; width: 14%; height: 32%"><span class="lb">Decision trees</span></a>
-<a class="blk" href="#directfuzz" data-level="Gate" aria-label="DirectFuzz" style="left: 62%; top: 7%; width: 20%; height: 30%"><span class="lb">DirectFuzz</span></a>
-<a class="blk" href="#tcad" data-level="Package" aria-label="Chiplet placement" style="left: 62%; top: 37%; width: 20%; height: 32%"><span class="lb">Chiplet placement</span></a>
-<a class="blk" href="#iccad" data-level="Package" aria-label="2.5D networks" style="left: 62%; top: 69%; width: 20%; height: 24%"><span class="lb">2.5D networks</span></a>
-<a class="blk" href="#collectives" data-level="Data center" aria-label="Collectives over a switch patent" style="left: 82%; top: 7%; width: 18%; height: 34%"><span class="lb">Collectives over a switch</span></a>
-<a class="blk" href="#date" data-level="Package" aria-label="Dark silicon, DATE" style="left: 82%; top: 41%; width: 18%; height: 22%"><span class="lb">Dark silicon</span></a>
-<a class="blk" href="#barc" data-level="Package" aria-label="Dark silicon, BARC" style="left: 82%; top: 63%; width: 18%; height: 13%"><span class="lb">Dark silicon, BARC</span></a>
-<a class="blk" href="#config" data-level="Core" aria-label="Configuration selection patent" style="left: 82%; top: 76%; width: 18%; height: 17%"><span class="lb">Configuration selection</span></a>
-</div>
-<div class="card" aria-hidden="true" hidden><canvas></canvas><p class="meta"><span class="kind"></span><span class="year"></span></p><p class="ct"></p><p class="by"></p><p class="ve"></p></div>
-</div>
-<div class="cap">
-<p class="s" style="max-width: 700px">Each block of this chip is a paper, a patent or my thesis. Each is drawn at the scale it works at, from transistors up to data centers. <span class="mouse">Point at one to power it up, click to jump to it.</span><span class="tap">Tap one to power it up, tap again to jump to it.</span> A small prefetcher guesses which block you will visit next and warms it up.</p>
-<p class="s rate"></p>
-</div>
-
-<main style="padding: 0 clamp(18px, 4vw, 56px); display: flex; flex-direction: column; gap: 56px; margin-top: 44px">
-<section class="bio">
-<div class="chip"><img src="assets/img/furkan-eris.jpg" alt="Furkan Eris smiling at a conference poster session"></div>
+<main>
+<section class="bio wrap">
+<img src="assets/img/furkan-eris.jpg" alt="Furkan Eris smiling at a conference poster session">
 <div class="intro">
 <h2 class="h">Welcome!</h2>
 <p>I was born in Turkey, moved to the USA, moved back to Turkey, and now once again reside in the USA.</p>
@@ -79,7 +56,7 @@ gtag('config', 'G-SZC1FM6NNJ');
 <p class="go"><a href="https://github.com/spikemar/spikemar.github.io/blob/master/docs/cv.pdf">Read my CV</a><a href="mailto:furkan7@gmail.com">furkan7@gmail.com</a></p>
 </div>
 <dl class="spec">
-<div><dt>Now</dt><dd>Researcher at AMD</dd></div>
+<div><dt>Researcher</dt><dd>AMD<span>since 2022</span></dd></div>
 <div><dt>Co-founder</dt><dd>Spiky</dd></div>
 <div><dt>PhD</dt><dd>Boston University, as part of <a href="https://www.bu.edu/icsg/">BU ICSG</a><span>2022</span></dd></div>
 <div><dt>Bachelor's</dt><dd>Physics and electrical/electronics engineering, Bogazici University<span>2016</span></dd></div>
@@ -88,74 +65,78 @@ gtag('config', 'G-SZC1FM6NNJ');
 </dl>
 </section>
 
-<section id="patents">
+<section id="patents" class="wrap">
 <h2 class="h">Patents</h2>
-<div class="pats" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 24px">
-<article class="pat" id="atomics" style="grid-column: span 3"><canvas data-b="9" aria-hidden="true"></canvas><h3 class="t">Hardware Assisted Atomics Support in Datacenter Fabrics</h3><p class="s"><a href="https://patents.justia.com/patent/12764205">US Patent 12,764,205</a>, granted October 2026</p></article>
-<article class="pat" id="invariant" style="grid-column: span 3"><canvas data-b="10" aria-hidden="true"></canvas><h3 class="t">Invariant Statistics-based Configuration of Processor Components</h3><p class="s"><a href="https://patents.justia.com/patent/12386624">US Patent 12,386,624</a>, granted August 2025</p></article>
-<article class="pat" id="collectives" style="grid-column: span 2"><canvas data-b="11" aria-hidden="true"></canvas><h3 class="t">Low Latency Offloading of Collectives over a Switch</h3><p class="s"><a href="https://patents.justia.com/patent/12353320">US Patent 12,353,320</a>, granted July 2025</p></article>
-<article class="pat" id="config" style="grid-column: span 2"><canvas data-b="12" aria-hidden="true"></canvas><h3 class="t">Hardware Configuration Selection Using Machine Learning Model</h3><p class="s"><a href="https://patents.justia.com/patent/12045169">US Patent 12,045,169</a>, granted July 2024</p></article>
-<article class="pat" id="trees" style="grid-column: span 2"><canvas data-b="13" aria-hidden="true"></canvas><h3 class="t">Multi-Class Multi-Label Classification Using Clustered Singular Decision Trees For Hardware Adaptation</h3><p class="s"><a href="https://patents.justia.com/patent/11455252">US Patent 11,455,252</a>, granted September 2022</p></article>
+<div class="pats">
+<article class="pat" id="atomics" data-name="Fabric atomics" data-draw="racks" data-level="Data center"><canvas aria-hidden="true"></canvas><h3 class="t">Hardware Assisted Atomics Support in Datacenter Fabrics</h3><p class="s"><a href="https://patents.justia.com/patent/12764205">US Patent 12,764,205</a><br>granted October 2026</p></article>
+<article class="pat" id="invariant" data-name="Invariant statistics" data-draw="counters" data-level="Core"><canvas aria-hidden="true"></canvas><h3 class="t">Invariant Statistics-based Configuration of Processor Components</h3><p class="s"><a href="https://patents.justia.com/patent/12386624">US Patent 12,386,624</a><br>granted August 2025</p></article>
+<article class="pat" id="collectives" data-name="Collectives over a switch" data-draw="switched" data-level="Data center"><canvas aria-hidden="true"></canvas><h3 class="t">Low Latency Offloading of Collectives over a Switch</h3><p class="s"><a href="https://patents.justia.com/patent/12353320">US Patent 12,353,320</a><br>granted July 2025</p></article>
+<article class="pat" id="config" data-name="Configuration selection" data-draw="knobs" data-level="Core"><canvas aria-hidden="true"></canvas><h3 class="t">Hardware Configuration Selection Using Machine Learning Model</h3><p class="s"><a href="https://patents.justia.com/patent/12045169">US Patent 12,045,169</a><br>granted July 2024</p></article>
+<article class="pat" id="trees" data-name="Decision trees" data-draw="trees" data-level="Core"><canvas aria-hidden="true"></canvas><h3 class="t">Multi-Class Multi-Label Classification Using Clustered Singular Decision Trees For Hardware Adaptation</h3><p class="s"><a href="https://patents.justia.com/patent/11455252">US Patent 11,455,252</a><br>granted September 2022</p></article>
 </div>
 </section>
 
-<section id="papers">
+<canvas data-rack role="img" aria-label="Twenty-five wafers standing in a carrier"></canvas>
+
+<section id="papers" class="wrap">
 <h2 class="h">Papers</h2>
-<article class="pap" id="astra"><canvas data-b="0" aria-hidden="true"></canvas><div><h3 class="t">ASTRA-sim 3.0: Next-Level Distributed Machine Learning Simulations via High-Fidelity GPU and Infrastructure Modeling</h3><p class="s" style="margin-top: 4px">William Won, Jinsun Yoo, Tuan Ta, Moumita Dey, Andy Balogh, Pradosh Datta, <b>Furkan Eris</b>, Conor Green, Winston Liu, Changhai Man, Kingshuk Mandal, Amos Rai, Vinay Ramakrishnaiah, Ruchi Shah, David Sidler, Harsh Sikhwal, Hanjiang Wu, Tushar Krishna, Bradford M. Beckmann</p></div><p class="s v">arXiv preprint arXiv:2606.10440, 2026<br><a href="https://arxiv.org/pdf/2606.10440">PDF</a></p></article>
-<article class="pap" id="photonic"><canvas data-b="1" aria-hidden="true"></canvas><div><h3 class="t">An Electro-Photonic System for Accelerating Deep Neural Networks</h3><p class="s" style="margin-top: 4px">Cansu Demirkiran, <b>Furkan Eris</b>, Gongyu Wang, Jonathan Elmhurst, Nick Moore, Nicholas C. Harris, Ayon Basumallik, Vijay Janapa Reddi, Ajay Joshi, and Darius Bunandar</p></div><p class="s v">ACM Journal on Emerging Technologies in Computing Systems (JETC), 2023<br><a href="https://dl.acm.org/doi/10.1145/3606949">ACM</a>, <a href="https://arxiv.org/pdf/2109.01126.pdf">PDF</a></p></article>
-<article class="pap" id="puppeteer"><canvas data-b="2" aria-hidden="true"></canvas><div><h3 class="t">Puppeteer: A Random Forest Based Manager for Hardware Prefetchers Across the Memory Hierarchy</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b>, Marcia Louis, Kubra Eris, José Abellán, Ajay Joshi</p></div><p class="s v">ACM Transactions on Architecture and Code Optimization (TACO), vol. 20, no. 1, article 19, Dec. 2022<br><a href="https://dl.acm.org/doi/10.1145/3570304">ACM</a>, <a href="https://arxiv.org/pdf/2201.12027">PDF</a></p></article>
-<article class="pap" id="thesis" data-kind="PhD thesis"><canvas data-b="14" aria-hidden="true"></canvas><div><h3 class="t">Leveraging Machine Learning for Managing Prefetchers and Designing Secure Standard Cells</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b></p><p class="s" style="margin-top: 4px">Uses reinforcement learning to place nanoantennas inside standard cells, at the transistor level, so chips can be checked for hardware Trojans.</p></div><p class="s v">PhD dissertation, Boston University, 2022<br><a href="https://hdl.handle.net/2144/44479">BU record</a></p></article>
-<article class="pap" id="forests"><canvas data-b="3" aria-hidden="true"></canvas><div><h3 class="t">Custom Tailored Suite of Random Forests for Prefetcher Adaptation</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b>, Marcia Louis, Sadullah Canakci, Jose Abellan, Ajay Joshi</p></div><p class="s v">The International Symposium on Computer Architecture (ISCA-MLArchSys), 2021<br><a href="https://sites.google.com/view/mlarchsys/">Website</a>, <a href="https://people.bu.edu/joshi/files/puppeteer_mlarchsys_2021.pdf">PDF</a></p></article>
-<article class="pap" id="directfuzz"><canvas data-b="4" aria-hidden="true"></canvas><div><h3 class="t">DirectFuzz: Automated Test Generation for RTL Designs using Directed Graybox Fuzzing</h3><p class="s" style="margin-top: 4px">Sadullah Canakci, Leila Delshadtehrani, <b>Furkan Eris</b>, Michael Taylor, Manuel Egele, Ajay Joshi</p></div><p class="s v">Design Automation Conference (DAC), pp. 529-534, IEEE, 2021<br><a href="https://people.bu.edu/joshi/files/Hardware_Fuzzing_DAC_2021.pdf">PDF</a></p></article>
-<article class="pap" id="tcad"><canvas data-b="5" aria-hidden="true"></canvas><div><h3 class="t">Cross-Layer Co-Optimization of Network Design and Chiplet Placement in 2.5D Systems</h3><p class="s" style="margin-top: 4px">Ayse Coskun, <b>Furkan Eris</b>, Ajay Joshi, Andrew B. Kahng, Yenai Ma, Aditya Narayan, Vaishnav Srinivas</p></div><p class="s v">IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems (TCAD), vol. 39, no. 12, pp. 5183-5196, Dec. 2020<br><a href="http://people.bu.edu/joshi/files/Ma_TCAD_2020.pdf">PDF</a></p></article>
-<article class="pap" id="iccad"><canvas data-b="6" aria-hidden="true"></canvas><div><h3 class="t">A Cross-Layer Methodology for Design and Optimization of Networks in 2.5D Systems</h3><p class="s" style="margin-top: 4px">Ayse Coskun, <b>Furkan Eris</b>, Ajay Joshi, Andrew Kahng, Yenai Ma, Vaishnav Srinivas</p></div><p class="s v">Proc. International Conference on Computer-Aided Design (ICCAD), 101:1-101:8, 2018<br><a href="http://people.bu.edu/joshi/files/interposer-nw-iccad-2018.pdf">PDF</a></p></article>
-<article class="pap" id="date"><canvas data-b="7" aria-hidden="true"></canvas><div><h3 class="t">Leveraging Thermally-Aware Chiplet Organization in 2.5D Systems to Reclaim Dark Silicon</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b>, Ajay Joshi, Andrew Kahng, Yenai Ma, Saiful Mojumder, Tiansheng Zhang</p></div><p class="s v">Design, Automation &amp; Test in Europe Conference &amp; Exhibition (DATE), 1441-1446, 2018<br><a href="http://people.bu.edu/joshi/files/dark-silicon-date-2018.pdf">PDF</a></p></article>
-<article class="pap" id="barc"><canvas data-b="8" aria-hidden="true"></canvas><div><h3 class="t">Reclaiming Dark Silicon Using Thermally-Aware Chiplet Organization in 2.5D Integrated Systems</h3><p class="s" style="margin-top: 4px">Ayse Coskun, <b>Furkan Eris</b>, Ajay Joshi, Andrew Kahng, Yenai Ma, Tiansheng Zhang</p></div><p class="s v">Proc. Boston area ARChitecture (BARC) Workshop, 2018</p></article>
+<article class="pap" id="astra" data-name="ASTRA-sim 3.0" data-draw="cluster" data-level="Data center"><canvas aria-hidden="true"></canvas><div><h3 class="t">ASTRA-sim 3.0: Next-Level Distributed Machine Learning Simulations via High-Fidelity GPU and Infrastructure Modeling</h3><p class="s" style="margin-top: 4px">William Won, Jinsun Yoo, Tuan Ta, Moumita Dey, Andy Balogh, Pradosh Datta, <b>Furkan Eris</b>, Conor Green, Winston Liu, Changhai Man, Kingshuk Mandal, Amos Rai, Vinay Ramakrishnaiah, Ruchi Shah, David Sidler, Harsh Sikhwal, Hanjiang Wu, Tushar Krishna, Bradford M. Beckmann</p></div><p class="s v">arXiv preprint arXiv:2606.10440, 2026<br><a href="https://arxiv.org/pdf/2606.10440">PDF</a></p></article>
+<article class="pap" id="photonic" data-name="Electro-photonic system" data-draw="photonics" data-level="Device"><canvas aria-hidden="true"></canvas><div><h3 class="t">An Electro-Photonic System for Accelerating Deep Neural Networks</h3><p class="s" style="margin-top: 4px">Cansu Demirkiran, <b>Furkan Eris</b>, Gongyu Wang, Jonathan Elmhurst, Nick Moore, Nicholas C. Harris, Ayon Basumallik, Vijay Janapa Reddi, Ajay Joshi, and Darius Bunandar</p></div><p class="s v">ACM Journal on Emerging Technologies in Computing Systems (JETC), 2023<br><a href="https://dl.acm.org/doi/10.1145/3606949">ACM</a>, <a href="https://arxiv.org/pdf/2109.01126.pdf">PDF</a></p></article>
+<article class="pap" id="puppeteer" data-name="Puppeteer" data-draw="hierarchy" data-level="Core"><canvas aria-hidden="true"></canvas><div><h3 class="t">Puppeteer: A Random Forest Based Manager for Hardware Prefetchers Across the Memory Hierarchy</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b>, Marcia Louis, Kubra Eris, José Abellán, Ajay Joshi</p></div><p class="s v">ACM Transactions on Architecture and Code Optimization (TACO), vol. 20, no. 1, article 19, Dec. 2022<br><a href="https://dl.acm.org/doi/10.1145/3570304">ACM</a>, <a href="https://arxiv.org/pdf/2201.12027">PDF</a></p></article>
+<article class="pap" id="thesis" data-kind="PhD thesis" data-name="Secure standard cells" data-draw="transistors" data-level="Transistor"><canvas aria-hidden="true"></canvas><div><h3 class="t">Leveraging Machine Learning for Managing Prefetchers and Designing Secure Standard Cells</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b></p><p class="s" style="margin-top: 4px">Uses reinforcement learning to place nanoantennas inside standard cells, at the transistor level, so chips can be checked for hardware Trojans.</p></div><p class="s v">PhD dissertation, Boston University, 2022<br><a href="https://hdl.handle.net/2144/44479">BU record</a></p></article>
+<article class="pap" id="forests" data-name="Random forests for prefetchers" data-draw="trees" data-level="Core"><canvas aria-hidden="true"></canvas><div><h3 class="t">Custom Tailored Suite of Random Forests for Prefetcher Adaptation</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b>, Marcia Louis, Sadullah Canakci, Jose Abellan, Ajay Joshi</p></div><p class="s v">The International Symposium on Computer Architecture (ISCA-MLArchSys), 2021<br><a href="https://sites.google.com/view/mlarchsys/">Website</a>, <a href="https://people.bu.edu/joshi/files/puppeteer_mlarchsys_2021.pdf">PDF</a></p></article>
+<article class="pap" id="directfuzz" data-name="DirectFuzz" data-draw="gates" data-level="Gate"><canvas aria-hidden="true"></canvas><div><h3 class="t">DirectFuzz: Automated Test Generation for RTL Designs using Directed Graybox Fuzzing</h3><p class="s" style="margin-top: 4px">Sadullah Canakci, Leila Delshadtehrani, <b>Furkan Eris</b>, Michael Taylor, Manuel Egele, Ajay Joshi</p></div><p class="s v">Design Automation Conference (DAC), pp. 529-534, IEEE, 2021<br><a href="https://people.bu.edu/joshi/files/Hardware_Fuzzing_DAC_2021.pdf">PDF</a></p></article>
+<article class="pap" id="tcad" data-name="Chiplet placement" data-draw="placement" data-level="Package"><canvas aria-hidden="true"></canvas><div><h3 class="t">Cross-Layer Co-Optimization of Network Design and Chiplet Placement in 2.5D Systems</h3><p class="s" style="margin-top: 4px">Ayse Coskun, <b>Furkan Eris</b>, Ajay Joshi, Andrew B. Kahng, Yenai Ma, Aditya Narayan, Vaishnav Srinivas</p></div><p class="s v">IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems (TCAD), vol. 39, no. 12, pp. 5183-5196, Dec. 2020<br><a href="http://people.bu.edu/joshi/files/Ma_TCAD_2020.pdf">PDF</a></p></article>
+<article class="pap" id="iccad" data-name="2.5D networks" data-draw="mesh" data-level="Package"><canvas aria-hidden="true"></canvas><div><h3 class="t">A Cross-Layer Methodology for Design and Optimization of Networks in 2.5D Systems</h3><p class="s" style="margin-top: 4px">Ayse Coskun, <b>Furkan Eris</b>, Ajay Joshi, Andrew Kahng, Yenai Ma, Vaishnav Srinivas</p></div><p class="s v">Proc. International Conference on Computer-Aided Design (ICCAD), 101:1-101:8, 2018<br><a href="http://people.bu.edu/joshi/files/interposer-nw-iccad-2018.pdf">PDF</a></p></article>
+<article class="pap" id="date" data-name="Dark silicon" data-draw="dark" data-level="Package"><canvas aria-hidden="true"></canvas><div><h3 class="t">Leveraging Thermally-Aware Chiplet Organization in 2.5D Systems to Reclaim Dark Silicon</h3><p class="s" style="margin-top: 4px"><b>Furkan Eris</b>, Ajay Joshi, Andrew Kahng, Yenai Ma, Saiful Mojumder, Tiansheng Zhang</p></div><p class="s v">Design, Automation &amp; Test in Europe Conference &amp; Exhibition (DATE), 1441-1446, 2018<br><a href="http://people.bu.edu/joshi/files/dark-silicon-date-2018.pdf">PDF</a></p></article>
+<article class="pap" id="barc" data-name="Dark silicon, BARC" data-draw="dark" data-level="Package"><canvas aria-hidden="true"></canvas><div><h3 class="t">Reclaiming Dark Silicon Using Thermally-Aware Chiplet Organization in 2.5D Integrated Systems</h3><p class="s" style="margin-top: 4px">Ayse Coskun, <b>Furkan Eris</b>, Ajay Joshi, Andrew Kahng, Yenai Ma, Tiansheng Zhang</p></div><p class="s v">Proc. Boston area ARChitecture (BARC) Workshop, 2018</p></article>
 </section>
 
-<div class="half">
-<div style="display: flex; flex-direction: column; gap: 48px">
-<section id="experience">
-<h2 class="h">Industry Experience</h2>
-<div style="display: flex; flex-direction: column; gap: 18px">
-<div><h3 class="t">AMD - RAD (Research Advanced Development)</h3><p class="s">May 2023 - Current, Sunnyvale, USA</p><p style="margin: 4px 0 0">Core Optimization<br>Future GPU Architectures</p></div>
-<div><h3 class="t">AMD - Performance Engineer</h3><p class="s">May 2021 - December 2021</p><p style="margin: 4px 0 0">Stall Tracking Project.</p></div>
-<div><h3 class="t">AMD - Performance Engineer</h3><p class="s">September 2019 - May 2020, Boxborough, USA</p><p style="margin: 4px 0 0">Extended my prior work I started in my first internship.<br>Submitted Four Patent Filings.</p></div>
-<div><h3 class="t">AMD - Performance Engineer</h3><p class="s">June 2018 - December 2018, Boxborough, USA</p><p style="margin: 4px 0 0">Designed methods to increase the performance in next-generation processors.<br>Patent Pending.</p></div>
+<section id="experience" class="wrap">
+<div class="head"><h2 class="h">Industry Experience</h2><p class="s">Each job is a layer grown on the wafer, as thick as it was long. Thickness is also what gives a real film its color.</p></div>
+<div class="film">
+<div class="lay"><canvas data-film aria-hidden="true"></canvas></div>
+<div>
+<div class="job" data-from="2022-06"><div><h3 class="t">AMD - RAD (Research Advanced Development)</h3><p class="s">June 2022 - Current, Sunnyvale, USA</p></div><p>Core Optimization<br>Future GPU Architectures</p></div>
+<div class="job" data-from="2021-05" data-to="2021-12"><div><h3 class="t">AMD - Performance Engineer</h3><p class="s">May 2021 - December 2021</p></div><p>Stall Tracking Project.</p></div>
+<div class="job" data-from="2019-09" data-to="2020-05"><div><h3 class="t">AMD - Performance Engineer</h3><p class="s">September 2019 - May 2020, Boxborough, USA</p></div><p>Extended my prior work I started in my first internship.<br>Submitted Four Patent Filings.</p></div>
+<div class="job" data-from="2018-06" data-to="2018-12"><div><h3 class="t">AMD - Performance Engineer</h3><p class="s">June 2018 - December 2018, Boxborough, USA</p></div><p>Designed methods to increase the performance in next-generation processors.<br>Patent Pending.</p></div>
+</div>
+</div>
+</section>
+
+<div class="half wrap">
+<section id="services">
+<h2 class="h">Services</h2>
+<div class="two">
+<div class="li">TPC Member of IEEE/ACM Design Automation Conference<p class="s">DAC, 2024 - Current</p></div>
+<div class="li">Session Chair of IEEE/ACM Design Automation Conference<p class="s">DAC2027, DAC2026</p></div>
+<div class="li">Reviewer of IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems<p class="s">TCAD, 2024 - Current</p></div>
+<div class="li">Reviewer of IEEE/ACM International Symposium on Computer Architecture<p class="s">ISCA2024</p></div>
+<div class="li">Reviewer of IEEE Transactions on Very Large Scale Integration Systems<p class="s">TVLSI2024</p></div>
+<div class="li">Reviewer of IEEE Transactions on Architecture and Code Optimization<p class="s">TACO2023</p></div>
+<div class="li">Reviewer of IEEE Computer Architecture Letters<p class="s">CAL2023</p></div>
+<div class="li">Reviewer of IEEE Open Journal of Computer Science<p class="s">OJCS, 2020 - Current</p></div>
+<div class="li">External Reviewer of ACM/IEEE International Conference On Computer Aided Design<p class="s">ICCAD2020</p></div>
+<div class="li">Expert Reviewer of ACM/IEEE Design Automation Conference<p class="s">DAC2020, DAC2019</p></div>
+<div class="li">External Reviewer of ACM/IEEE Design Automation Conference<p class="s">DAC2019, DAC2018</p></div>
 </div>
 </section>
 <section id="awards">
 <h2 class="h">Awards</h2>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div>DAC Fellowship<p class="s">San Francisco, California, 2020</p></div>
-<div>Best GTF Award (Graduate Teaching Fellow)<p class="s">Boston University, 2018-2019</p></div>
-<div>Top 100 Republic of Turkey Student Scholarship<p class="s">Turkey, 2012-2016</p></div>
-<div>SIGARCH Executive Committee 50th Turing Award Scholarship<p class="s">San Francisco, California, 2017</p></div>
-<div>DAC Richard Newton Fellowship<p class="s">Austin, Texas, 2017</p></div>
-</div>
-</section>
-</div>
-<section id="services">
-<h2 class="h">Services</h2>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div>TPC Member of IEEE/ACM Design Automation Conference<p class="s">DAC, 2024 - Current</p></div>
-<div>Session Chair of IEEE/ACM Design Automation Conference<p class="s">DAC2027, DAC2026</p></div>
-<div>Reviewer of IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems<p class="s">TCAD, 2024 - Current</p></div>
-<div>Reviewer of IEEE/ACM International Symposium on Computer Architecture<p class="s">ISCA2024</p></div>
-<div>Reviewer of IEEE Transactions on Very Large Scale Integration Systems<p class="s">TVLSI2024</p></div>
-<div>Reviewer of IEEE Transactions on Architecture and Code Optimization<p class="s">TACO2023</p></div>
-<div>Reviewer of IEEE Computer Architecture Letters<p class="s">CAL2023</p></div>
-<div>Reviewer of IEEE Open Journal of Computer Science<p class="s">OJCS, 2020 - Current</p></div>
-<div>External Reviewer of ACM/IEEE International Conference On Computer Aided Design<p class="s">ICCAD2020</p></div>
-<div>Expert Reviewer of ACM/IEEE Design Automation Conference<p class="s">DAC2020, DAC2019</p></div>
-<div>External Reviewer of ACM/IEEE Design Automation Conference<p class="s">DAC2019, DAC2018</p></div>
+<div class="one">
+<div class="li">DAC Fellowship<p class="s">San Francisco, California, 2020</p></div>
+<div class="li">Best GTF Award (Graduate Teaching Fellow)<p class="s">Boston University, 2018-2019</p></div>
+<div class="li">Top 100 Republic of Turkey Student Scholarship<p class="s">Turkey, 2012-2016</p></div>
+<div class="li">SIGARCH Executive Committee 50th Turing Award Scholarship<p class="s">San Francisco, California, 2017</p></div>
+<div class="li">DAC Richard Newton Fellowship<p class="s">Austin, Texas, 2017</p></div>
 </div>
 </section>
 </div>
 </main>
-<footer style="margin-top: 56px">
-<canvas data-strip="1" aria-hidden="true" style="display: block; width: 100%; height: 48px"></canvas>
-<div class="nav" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 22px; padding: 8px clamp(18px, 4vw, 56px) 14px; font-size: 14px"><span style="align-self: center">Furkan Eris</span><span style="display: flex; flex-wrap: wrap; gap: 0 22px"><a href="mailto:furkan7@gmail.com">Email</a><a href="https://github.com/spikemar">GitHub</a><a href="https://www.linkedin.com/in/furkan-eris">LinkedIn</a><a href="https://scholar.google.com/citations?user=IHDxIN0AAAAJ&amp;hl=en">Google Scholar</a></span></div>
+<footer>
+<canvas data-rise aria-hidden="true"></canvas>
+<div class="foot"><div class="wrap nav"><span>Furkan Eris</span><span><a href="mailto:furkan7@gmail.com">Email</a><a href="https://github.com/spikemar">GitHub</a><a href="https://www.linkedin.com/in/furkan-eris">LinkedIn</a><a href="https://scholar.google.com/citations?user=IHDxIN0AAAAJ&amp;hl=en">Google Scholar</a></span></div></div>
 </footer>
 </body>
 </html>

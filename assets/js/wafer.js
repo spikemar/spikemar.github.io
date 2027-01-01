@@ -1,0 +1,264 @@
+// The wafer, its dies, the carrier of wafers and the film stack. Colors come from thin-film
+// interference: each surface keeps a thickness per pixel, and tilting it slides the hue
+(() => {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  const TAU = Math.PI * 2;
+
+  // What is on the dies, read from the lists of papers and patents further down the page
+  const WORKS = $$('[data-draw]').map((el) => {
+    const patent = el.matches('.pat'), line = el.querySelector(patent ? '.s' : '.v'), authors = patent ? null : el.querySelector('.s');
+    const venue = (patent ? line.textContent.replace('granted', ', granted') : line.firstChild.textContent).replace(/\s+,/, ',').trim();
+    const names = authors ? authors.textContent.replace(/, and /, ', ').split(', ') : [];
+    const me = names.indexOf('Furkan Eris');
+    const by = names.length > 6 ? `${names.slice(0, 2).join(', ')}${me > 1 ? ' … Furkan Eris' : ''} et al.` : names.join(', ');
+    return {
+      el, id: el.id, name: el.dataset.name, draw: el.dataset.draw, by, venue, title: el.querySelector('.t').textContent,
+      kind: `${el.dataset.kind || (patent ? 'Patent' : 'Paper')}, ${el.dataset.level.toLowerCase()} level`, year: (venue.match(/20\d\d(?!.*20\d\d)/) || [''])[0],
+    };
+  });
+
+  const SPEC = [[86, 44, 186], [44, 88, 230], [30, 176, 222], [40, 206, 150], [168, 222, 70], [252, 222, 60], [255, 150, 48], [244, 64, 92], [206, 48, 160]];
+  const LUT = new Uint32Array(32 * 256);
+  for (let l = 0; l < 32; l++) for (let i = 0; i < 256; i++) {
+    const p = i / 256 * SPEC.length, a = SPEC[p | 0], b = SPEC[((p | 0) + 1) % SPEC.length], f = p % 1, white = Math.max(0, l - 19) / 12 * 0.85;
+    const c = [0, 1, 2].map((n) => { const v = (a[n] + (b[n] - a[n]) * f) * Math.min(1, l / 19); return v + (255 - v) * white; });
+    LUT[l * 256 + i] = (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0];
+  }
+  // Drawings are made on black; on a white page the ground between shapes has to carry color too
+  const LIFT = Uint8Array.from({ length: 32 }, (_, l) => (l < 4 ? l + 3 : Math.min(31, 11.5 + l * 0.6)));
+
+  // Turns a drawing into pixels whose color slides with the light. X and Y run from -1 to 1
+  const surface = (m, spread, ox, oy) => {
+    const w = m.width, h = m.height, n = w * h, d = m.getContext('2d').getImageData(0, 0, w, h).data;
+    const C = new Int16Array(n), A = new Int16Array(n), B = new Int16Array(n), S = new Uint16Array(n), V = new Uint8Array(n);
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      if (!d[i * 4 + 3]) continue;
+      const X = (x / w * 2 - 1) * spread + ox, Y = (y / h * 2 - 1) * spread + oy, hue = d[i * 4], bend = 0.65 + hue / 420;
+      V[i] = 1; C[i] = hue * 0.62 + Math.hypot(X, Y) * 46; A[i] = (X * 150 + 30) * bend; B[i] = (Y * 150 - 20) * bend;
+      S[i] = LIFT[Math.min(31, d[i * 4 + 1])] << 8;
+    }
+    const img = new ImageData(w, h), out = new Uint32Array(img.data.buffer); let p0, q0, on;
+    return (g, lx, ly) => {
+      const p = Math.round(lx * 128), q = Math.round(ly * 128);
+      if (p === p0 && q === q0 && on === g) return;
+      p0 = p; q0 = q; on = g;
+      for (let i = 0; i < n; i++) if (V[i]) out[i] = LUT[S[i] | ((C[i] + ((A[i] * p + B[i] * q) >> 7)) & 255)];
+      g.putImageData(img, 0, 0);
+    };
+  };
+  const blank = (w, h = w) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
+  const art = (work, w, h, u) => { const a = window.dieArt(Math.round(w), Math.round(h), u, 7); a.block(work.draw, 0, 0, a.canvas.width, a.canvas.height, 30); return a.canvas; };
+
+  // Every canvas is a scene. Only those on screen are drawn, and all rest when nobody is there
+  const mouse = { x: -9999, y: -9999, until: 0, touch: false };
+  let raf = 0, last = 0, t = 0, woke = performance.now(); const scenes = [];
+  const wake = () => { woke = performance.now(); if (!raf) raf = requestAnimationFrame(tick); };
+  const scene = (cv, o) => {
+    if (!cv) return null;
+    const s = { cv, g: cv.getContext('2d'), W: 0, H: 0, seen: false, x: -9999, y: -9999, near: false, ...o };
+    s.fit = () => {
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h || (w === s.W && h === s.H)) return;
+      s.W = w; s.H = h; s.k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt((o.px || 4e6) / (w * h)));
+      cv.width = Math.round(w * s.k); cv.height = Math.round(h * s.k); s.g.setTransform(s.k, 0, 0, s.k, 0, 0);
+      if (o.size) o.size(s);
+      o.draw(s, 0); wake();
+    };
+    new ResizeObserver(s.fit).observe(cv);
+    new IntersectionObserver((e) => { s.seen = e[0].isIntersecting; if (s.seen) wake(); }, { rootMargin: '80px' }).observe(cv);
+    scenes.push(s); s.fit(); return s;
+  };
+  const locate = (s) => {
+    const r = s.cv.getBoundingClientRect();
+    s.x = mouse.x - r.left; s.y = mouse.y - r.top;
+    s.near = performance.now() < mouse.until && s.x > 0 && s.y > 0 && s.x < s.W && s.y < s.H;
+  };
+  function tick(now) {
+    raf = 0;
+    if (now - last >= 28) {
+      const dt = calm.matches ? 0 : Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+      for (const s of scenes) if (s.seen && s.W) { locate(s); s.draw(s, dt); }
+    }
+    if (now - woke < (calm.matches ? 600 : 45000)) raf = requestAnimationFrame(tick);
+  }
+  const point = (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.touch = e.pointerType === 'touch'; mouse.until = e.pointerType === 'touch' ? performance.now() + 15000 : Infinity; wake(); };
+  addEventListener('pointermove', point, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') mouse.until = 0; });
+  addEventListener('scroll', wake, { passive: true }); addEventListener('focusin', wake);
+
+  // One wafer, built once and shared by the top and the bottom of the page
+  const small = innerWidth <= 820, RES = small ? 900 : 1300, dw = small ? 128 : 136, dh = dw * 1.25, street = 6, c0 = RES / 2;
+  const disc = blank(RES), lit = blank(RES), lg = lit.getContext('2d'), dies = [];
+  {
+    const g = disc.getContext('2d', { willReadFrequently: true }), tiles = WORKS.map((w) => art(w, dw, dh, small ? 1.1 : 1));
+    g.fillStyle = 'rgb(20,3,0)'; g.fillRect(0, 0, RES, RES);
+    for (let j = -6, n = 0; j < 6; j++) for (let i = -7; i < 7; i++) {
+      const x = c0 + i * (dw + street) + street / 2, y = c0 + (j + 0.5) * (dh + street) - dh / 2 - dh / 4;
+      const r = [[0, 0], [dw, 0], [0, dh], [dw, dh]].map(([a, b]) => Math.hypot(x + a - c0, y + b - c0));
+      if (Math.min(...r) > c0 - 14) continue;
+      const k = n++ * 4 % WORKS.length;
+      g.drawImage(tiles[k], Math.round(x), Math.round(y));
+      if (Math.max(...r) < c0 - 16) dies.push({ x: x + dw / 2, y: y + dh / 2, k });
+    }
+    // Round edge with a bare rim, and the notch that tells which way up a wafer is
+    g.strokeStyle = 'rgb(150,26,0)'; g.lineWidth = 6; g.beginPath(); g.arc(c0, c0, c0 - 12, 0, TAU); g.stroke();
+    const id = g.getImageData(0, 0, RES, RES);
+    for (let y = 0; y < RES; y++) for (let x = 0; x < RES; x++) if (Math.hypot(x - c0, y - c0) > c0 - 9 || (y > RES - 30 && Math.abs(x - c0) < (y - RES + 30) / 2)) id.data[(y * RES + x) * 4 + 3] = 0;
+    g.putImageData(id, 0, 0);
+  }
+  const shine = surface(disc, 1, 0, 0);
+  let lx = 0.5, ly = -0.35;
+  const aim = (s, cx, cy, r, still) => {
+    const k = calm.matches ? 1 : 0.07;
+    const tx = s.near ? lim((s.x - cx) / r, -1.2, 1.2) : still ? lx : Math.sin(t * 0.4) * 0.95, ty = s.near ? lim((s.y - cy) / r, -1.2, 1.2) : still ? ly : Math.cos(t * 0.29) * 0.7;
+    lx += (tx - lx) * k; ly += (ty - ly) * k;
+  };
+  const FANS = [[0, 0.8], [0.05, 0.22], [0.11, 0], [0.2, 0.26], [0.25, 0.5], [0.3, 0.18], [0.38, 0], [0.45, 0.24], [0.5, 0.7], [0.55, 0.2], [0.62, 0], [0.7, 0.24], [0.75, 0.5], [0.8, 0.18], [0.88, 0], [0.95, 0.24], [1, 0.8]];
+  // Tilting squashes the disc toward the light and shows its edge
+  const place = (g, cx, cy, r, lx, ly) => {
+    const a = Math.atan2(ly, lx), q = Math.min(1, Math.hypot(lx, ly)), k = 1 - q * 0.075;
+    const rim = (d, color) => { g.save(); g.translate(cx + Math.cos(a) * d, cy + Math.sin(a) * d); g.rotate(a); g.scale(k, 1); g.fillStyle = color; g.beginPath(); g.arc(0, 0, r * 0.984, 0, TAU); g.fill(); g.restore(); };
+    g.save(); g.shadowColor = 'rgba(60,46,90,.34)'; g.shadowBlur = 46; g.shadowOffsetX = -Math.cos(a) * 20; g.shadowOffsetY = 34 - Math.sin(a) * 14; rim(0, '#8d899b'); g.restore();
+    rim(-7 * q, '#6e6a7d'); rim(-3.5 * q, '#e9e7f0');
+    g.save(); g.translate(cx, cy); g.rotate(a); g.scale(k, 1); g.rotate(-a); g.beginPath(); g.arc(0, 0, r * 0.979, 0, TAU); g.clip(); g.drawImage(lit, -r, -r, r * 2, r * 2);
+    // Bright fans where the pattern faces the light, and the reflection of the lamp
+    const fan = g.createConicGradient(a, 0, 0); for (const [p, v] of FANS) fan.addColorStop(p, `rgba(255,255,255,${v * q})`);
+    g.globalCompositeOperation = 'soft-light'; g.fillStyle = fan; g.fillRect(-r, -r, r * 2, r * 2);
+    const hx = lx * r * 0.62, hy = ly * r * 0.62, lamp = g.createRadialGradient(hx, hy, 0, hx, hy, r * 0.62);
+    lamp.addColorStop(0, 'rgba(255,250,240,.4)'); lamp.addColorStop(0.35, 'rgba(255,240,250,.13)'); lamp.addColorStop(1, 'rgba(255,255,255,0)');
+    g.globalCompositeOperation = 'screen'; g.fillStyle = lamp; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+    return { a, k };
+  };
+
+  // A single die up close
+  const closeUp = (cv, work, i) => scene(cv, {
+    work,
+    size(s) {
+      const z = Math.min(2, s.k), m = art(s.work, s.W * z, s.H * z, z);
+      s.paint = surface(m, 0.62, (i % 5 - 2) * 0.16, (i % 3 - 1) * 0.2); s.m = blank(m.width, m.height); s.a ??= 0.4; s.b ??= 0.3;
+    },
+    draw(s) {
+      const f = calm.matches ? 1 : 0.08, tx = s.near ? (s.x / s.W * 2 - 1) * 1.1 : Math.sin(t * 0.45 + i * 0.7) * 0.8, ty = s.near ? (s.y / s.H * 2 - 1) * 1.1 : Math.cos(t * 0.33 + i) * 0.6;
+      s.a += (tx - s.a) * f; s.b += (ty - s.b) * f; s.paint(s.m.getContext('2d'), s.a, s.b);
+      const g = s.g, x = (s.a * 0.5 + 0.5) * s.W, y = (s.b * 0.5 + 0.5) * s.H, q = g.createRadialGradient(x, y, 0, x, y, s.W * 0.75);
+      g.drawImage(s.m, 0, 0, s.W, s.H); q.addColorStop(0, 'rgba(255,255,255,.42)'); q.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalCompositeOperation = 'soft-light'; g.fillStyle = q; g.fillRect(0, 0, s.W, s.H); g.globalCompositeOperation = 'source-over';
+    },
+  });
+  WORKS.forEach((w, i) => closeUp(w.el.querySelector('canvas'), w, i));
+
+  // The wafer at the top. The die under the cursor is framed, enlarged and described beside it
+  const pick = $('.pick'), scope = $('.scope'), lens = closeUp(scope.querySelector('canvas'), WORKS[0], 2);
+  let shown = -1, chosen = null, held = null;
+  const fill = (k) => { const w = WORKS[k]; for (const [c, v] of [['kind', w.kind], ['year', w.year], ['ct', w.title], ['by', w.by], ['ve', w.venue]]) scope.querySelector('.' + c).textContent = v; };
+  const show = (k) => {
+    if (shown === k) return;
+    shown = k; const w = WORKS[k]; fill(k);
+    pick.href = '#' + w.id; pick.setAttribute('aria-label', w.name);
+    lens.work = w; if (lens.W) { lens.size(lens); lens.draw(lens, 0); }
+  };
+  const hero = scene($('[data-wafer]'), {
+    px: 1.9e6,
+    // The wafer never runs under the description
+    size(s) { const r = scope.getBoundingClientRect(), c = getComputedStyle(scope).gridTemplateColumns.split(' ').map(parseFloat); s.clear = r.left + c[0] + c[1] + 18; },
+    frame(s) {
+      const big = innerWidth > 820;
+      s.r = big ? Math.min(s.W * 0.43, s.H * 0.68) : Math.min(s.W * 0.47, s.H * 0.47); s.cx = big ? Math.max(s.W * 0.765, s.clear + s.r + 18) : s.W * 0.5; s.cy = big ? s.H * 0.75 : s.H * 0.49; s.big = big;
+    },
+    toPage(s, d) {
+      const z = s.r * 2 / RES, u = d.x * z - s.r, v = d.y * z - s.r, c = Math.cos(s.q.a), n = Math.sin(s.q.a), m = (u * c + v * n) * s.q.k, o = -u * n + v * c;
+      return [s.cx + m * c - o * n, s.cy + m * n + o * c];
+    },
+    under(s) {
+      const z = s.r * 2 / RES; let best = 0.54, hit = null;
+      for (const d of dies) { const p = s.toPage(s, d), e = Math.max(Math.abs(p[0] - s.x) / dw, Math.abs(p[1] - s.y) / dh) / z; if (e < best) { best = e; hit = d; } }
+      return hit;
+    },
+    draw(s) {
+      s.frame(s); const g = s.g; aim(s, s.cx, s.cy, s.r * 1.05); shine(lg, lx, ly);
+      g.clearRect(0, 0, s.W, s.H); s.q = place(g, s.cx, s.cy, s.r, lx, ly);
+      const z = s.r * 2 / RES, w = dw * z + 6, h = dh * z + 6;
+      const inside = (d) => { const p = s.toPage(s, d); return p[0] + w / 2 < s.W - 6 && p[1] + h / 2 + 34 < s.H; };
+      // Nobody pointing: visit the dies in turn
+      const tour = () => { const vis = dies.filter(inside); return vis[(t / 4.5 | 0) * 7 % Math.max(1, vis.length)]; };
+      if (document.activeElement === pick && pick.matches(':focus-visible')) chosen ||= tour();
+      // A tapped die stays chosen while the page scrolls; a cursor always has the die below it
+      else if (mouse.touch && performance.now() < mouse.until) chosen ||= tour();
+      else if (s.near) chosen = s.under(s) || chosen;
+      else if (!chosen || !calm.matches) chosen = tour();
+      if (!chosen) return;
+      show(chosen.k); const p = s.toPage(s, chosen), name = WORKS[chosen.k].name;
+      pick.hidden = false; pick.style.cssText = `left:${p[0] - w / 2 + s.cv.offsetLeft}px;top:${p[1] - h / 2 + s.cv.offsetTop}px;width:${w}px;height:${h}px`;
+      g.font = '600 14px Figtree, Arial, sans-serif';
+      const tw = g.measureText(name).width + 20, bx = lim(p[0] - w / 2, 4, s.W - tw - 4), below = p[1] + h / 2 + 32 < s.H, by = below ? p[1] + h / 2 + 4 : p[1] - h / 2 - 32;
+      g.fillStyle = '#17151c'; g.fillRect(bx, by, tw, 28); g.fillStyle = '#fff'; g.fillText(name, bx + 10, by + 19);
+    },
+  });
+  // On a phone the canvas sits between the name and the description
+  const settle = () => { $('.hero').style.setProperty('--wafer-top', `${$('.tag').offsetTop + $('.tag').offsetHeight + 8}px`); };
+  // Keep room for the longest description so nothing moves as it changes
+  const text = scope.querySelector('div'), room = () => { const k = shown < 0 ? 0 : shown; let most = 0; text.style.minHeight = 0; WORKS.forEach((w, i) => { fill(i); most = Math.max(most, text.scrollHeight); }); fill(k); text.style.minHeight = most + 'px'; };
+  settle(); room(); addEventListener('resize', () => { settle(); room(); }); if (document.fonts) document.fonts.ready.then(() => { settle(); room(); wake(); });
+  // Touch: the first tap on a die shows it, the second opens it
+  $('.hero').addEventListener('pointerdown', (e) => {
+    point(e); locate(hero); const hit = hero.near && hero.under(hero);
+    held = e.pointerType === 'touch' && hit && hit !== chosen; if (hit) { chosen = hit; hero.draw(hero, 0); }
+  });
+  pick.addEventListener('click', (e) => { if (held) e.preventDefault(); held = false; });
+
+  // Twenty-five wafers in a carrier; the one under the cursor lifts out
+  const SM = 380, NV = 9, sm = blank(SM), tint = Array.from({ length: NV }, () => blank(SM)), up = Array(25).fill(0);
+  {
+    const g = sm.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(disc, 0, 0, SM, SM);
+  }
+  const shineS = surface(sm, 1, 0, 0);
+  scene($('[data-rack]'), {
+    px: 9e5,
+    draw(s, dt) {
+      const g = s.g, wide = s.W > 760, n = wide ? 25 : 13, r = Math.min(250, s.W * 0.42), sx = 0.34, pad = wide ? 24 : 4, step = (s.W - pad * 2 - r * sx * 2) / (n - 1), cy = s.H + r * 0.3;
+      g.clearRect(0, 0, s.W, s.H);
+      const at = s.near ? Math.round((s.x - pad - r * sx * 0.5) / step) : Math.round((Math.sin(t * 0.35) * 0.5 + 0.5) * (n - 1)), look = s.near ? s.x / s.W * 2 - 1 : Math.sin(t * 0.4);
+      s.q = (s.q ?? 0) + (look - (s.q ?? 0)) * (calm.matches ? 1 : 0.08); s.turn = ((s.turn ?? 0) + 1) % 3;
+      tint.forEach((c, v) => { if (!dt || v % 3 === s.turn) shineS(c.getContext('2d'), s.q * 0.9 + (v / NV - 0.5) * 1.5, 0.35 - v * 0.07); });
+      for (let i = n - 1; i >= 0; i--) {
+        up[i] += ([1, 0.45, 0.15][Math.abs(i - at)] || 0) * (calm.matches ? 1 : 0.13) - up[i] * (calm.matches ? 1 : 0.13);
+        const face = (dx, dy, color) => { g.fillStyle = color; g.beginPath(); g.arc(dx, dy, r, 0, TAU); g.fill(); };
+        g.save(); g.translate(pad + r * sx + i * step, cy - up[i] * 52); g.scale(sx, 1);
+        face(46, 6, 'rgba(40,28,66,.16)'); face(15, 0, '#6e6a7d'); face(7, 0, '#f1eff6');
+        g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip(); g.drawImage(tint[Math.min(NV - 1, i * NV / n | 0)], -r * 1.03, -r * 1.03, r * 2.06, r * 2.06);
+        const c = g.createLinearGradient(-r, -r, r, r), m = 0.5 + Math.sin(t * 0.4 + i * 0.22) * 0.34;
+        for (const [p, v] of [[0, 0], [m - 0.14, 0], [m, 0.55], [m + 0.14, 0], [1, 0]]) c.addColorStop(lim(p, 0, 1), `rgba(255,255,255,${v})`);
+        g.fillStyle = c; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+      }
+      g.fillStyle = '#17151c'; g.fillRect(0, s.H - 16, s.W, 16); g.fillStyle = '#fff';
+      for (let i = 0; i < n; i++) g.fillRect(pad + r * sx + i * step - 2, s.H - 16, 4, 8);
+    },
+  });
+
+  // Film stack: one layer per job, as thick as the job was long, colored by interference
+  const month = (v) => { const d = v ? v.split('-').map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1]; return d[0] * 12 + d[1]; };
+  const jobs = $$('.job').map((el) => ({ el, len: month(el.dataset.to) - month(el.dataset.from) + 1 })), total = jobs.reduce((a, j) => a + j.len, 0);
+  scene($('[data-film]'), {
+    draw(s) {
+      const g = s.g, r0 = s.cv.getBoundingClientRect(), base = 36, w = s.W - 84, phase = s.near ? (s.x / s.W - 0.5) * 1.2 : Math.sin(t * 0.5) * 0.4; let y = 1;
+      g.clearRect(0, 0, s.W, s.H);
+      jobs.forEach((j, i) => {
+        const h = j.len / total * (s.H - base - 1), c = g.createLinearGradient(0, y, w, y + h * 0.4);
+        for (let q = 0; q <= 12; q++) { const p = (((j.len * 0.083 + q / 12 * 0.42 + phase * (0.6 + i * 0.12)) % 1) + 1) % 1 * 9, a = SPEC[p | 0], b = SPEC[((p | 0) + 1) % 9]; c.addColorStop(q / 12, `rgb(${a.map((v, n) => Math.round(v + (b[n] - v) * (p % 1)))})`); }
+        g.fillStyle = c; g.fillRect(0, y, w, h - 2);
+        const ty = j.el.getBoundingClientRect().top - r0.top + 23, my = y + h / 2;
+        g.strokeStyle = '#17151c'; g.lineWidth = 1; g.beginPath(); g.moveTo(w, my); g.lineTo(w + 20, my); g.lineTo(w + 50, ty); g.lineTo(s.W - 12, ty); g.stroke(); y += h;
+      });
+      g.fillStyle = '#d9d6e1'; g.fillRect(0, y, w, base); g.fillStyle = '#17151c'; g.font = '500 13px Figtree, Arial, sans-serif'; g.fillText('Silicon', 12, y + 23);
+    },
+  });
+
+  // The same wafer rising behind the footer
+  scene($('[data-rise]'), {
+    px: 7e5,
+    draw(s) { const r = Math.max(s.W * 0.62, 420); s.g.clearRect(0, 0, s.W, s.H); aim(s, s.W / 2, s.H, s.W * 0.5); shine(lg, lx, ly); place(s.g, s.W / 2, r + 26, r, lx, Math.abs(ly) * 0.3); },
+  });
+  calm.addEventListener('change', wake);
+})();

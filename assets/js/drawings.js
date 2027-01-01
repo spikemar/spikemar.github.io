@@ -1,24 +1,8 @@
-// Draws the die shot and the picture beside each paper and patent. Every block is
-// drawn at the scale its project works at: transistors, gates, a core, a package
-// of chiplets, or a data centre
+// The drawing on each die. Every one shows its project at the scale it works at:
+// transistors, devices, gates, a core, a package of chiplets, or a data center
 (() => {
-  const root = document;
-  // Blocks of the die in percent: x, y, w, h, drawing
-  const B = [[0, 7, 22, 32, 'cluster'], [48, 7, 14, 54, 'photonics'], [22, 7, 26, 38, 'hierarchy'], [22, 45, 26, 20, 'trees'], [62, 7, 20, 30, 'gates'],
-    [62, 37, 20, 32, 'placement'], [62, 69, 20, 24, 'mesh'], [82, 41, 18, 22, 'dark'], [82, 63, 18, 13, 'dark'], [0, 65, 22, 28, 'racks'],
-    [22, 65, 26, 28, 'counters'], [82, 7, 18, 34, 'switched'], [82, 76, 18, 17, 'knobs'], [48, 61, 14, 32, 'trees'], [0, 39, 22, 26, 'transistors']];
-  const die = root.querySelector('[data-die]'), ctx = die.getContext('2d');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  // Thin-film palette, a closed loop so the colour can slide with the light
-  const stops = [[38,18,92],[128,38,130],[226,84,110],[250,176,92],[214,206,130],[70,186,160],[34,120,190],[40,54,160]];
-  const lut = new Uint32Array(32 * 256);
-  for (let l = 0; l < 32; l++) for (let i = 0; i < 256; i++) {
-    const p = i / 256 * stops.length, a = stops[p | 0], b = stops[((p | 0) + 1) % stops.length], f = p % 1, k = l / 20;
-    const c = [0, 1, 2].map((n) => Math.min(255, (a[n] + (b[n] - a[n]) * f) * k + Math.max(0, l - 20) * 6));
-    lut[l * 256 + i] = (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0];
-  }
   // A drawing surface where red holds the film thickness (hue) and green the brightness
-  const surface = (w, h, u, first) => {
+  window.dieArt = (w, h, u, first = 7) => {
     const m = document.createElement('canvas'); m.width = w; m.height = h;
     const g = m.getContext('2d', { willReadFrequently: true });
     let seed = first; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -259,85 +243,8 @@
         logic(cx - sw * 0.3, cy - sh * 0.2, sw * 0.6, sh * 0.4, t + 110);
       },
     };
-    const read = () => { const d = g.getImageData(0, 0, w, h).data, T = new Uint8Array(w * h), L = new Uint16Array(w * h); for (let i = 0; i < w * h; i++) { T[i] = d[i * 4]; L[i] = d[i * 4 + 1] << 8; } return { T, L }; };
     // Draw one block, kept inside its own edges
     const block = (kind, x, y, w, h, t) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); draw[kind](x, y, w, h, t); g.restore(); };
-    return { px, block, read };
+    return { canvas: m, block };
   };
-  let W = 0, H = 0, T, L, img, out, raf = 0, seen = true, last = 0, light = 0.35, want = 0.35, lx = 0.6, ly = 0.4, touched = 0;
-  const build = () => {
-    const cw = die.clientWidth, ch = die.clientHeight;
-    if (!cw || !ch) return false;
-    const s = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1));
-    W = Math.round(cw * s); H = Math.round(ch * s);
-    die.width = W; die.height = H;
-    const u = s, { px, block, read } = surface(W, H, u, 7);
-    px(0, 0, W, H, 20, 3);
-    // I/O ring: bond pads along both long edges
-    const io = H * 0.07, pad = Math.round(15 * u);
-    for (const y0 of [0, H - io]) {
-      for (let x = 4 * u; x < W; x += pad) { px(x, y0 + io * 0.2, pad - 5 * u, io * 0.36, 96, 23); px(x + 2 * u, y0 + io * 0.66, 2 * u, io * 0.2, 150, 18); px(x + 6 * u, y0 + io * 0.66, 2 * u, io * 0.2, 180, 14); }
-    }
-    B.forEach((b, i) => {
-      const e = Math.round(3 * u), x = Math.round(b[0] / 100 * W) + e, y = Math.round(b[1] / 100 * H) + e;
-      const w = Math.round((b[0] + b[2]) / 100 * W) - x - e, h = Math.round((b[1] + b[3]) / 100 * H) - y - e;
-      block(b[4], x, y, w, h, i * 71 + 30);
-    });
-    ({ T, L } = read());
-    img = ctx.createImageData(W, H); out = new Uint32Array(img.data.buffer);
-    return true;
-  };
-  const draw = () => {
-    if (!W) return;
-    const cx = new Int16Array(W);
-    for (let x = 0; x < W; x++) cx[x] = (x / W - light) * 120 + 2048;
-    for (let y = 0, i = 0; y < H; y++) { const py = (y / H) * 46 | 0; for (let x = 0; x < W; x++, i++) out[i] = lut[L[i] | ((T[i] + cx[x] + py) & 255)]; }
-    ctx.putImageData(img, 0, 0);
-    const r = W * 0.42, gr = ctx.createRadialGradient(lx * W, ly * H, 0, lx * W, ly * H, r);
-    gr.addColorStop(0, 'rgba(255,240,220,.34)'); gr.addColorStop(1, 'rgba(255,240,220,0)');
-    ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
-  };
-  // Each entry's picture is its block drawn again at the picture's own shape
-  const pictures = () => {
-    for (const c of root.querySelectorAll('canvas[data-b]')) {
-      const i = +c.dataset.b, s = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), w = Math.round(c.clientWidth * s), h = Math.round(c.clientHeight * s);
-      if (!w || !h) continue;
-      const { block, read } = surface(w, h, s, 7 + i);
-      block(B[i][4], 0, 0, w, h, i * 71 + 30);
-      const p = read(), q = c.getContext('2d'), im = q.createImageData(w, h), o = new Uint32Array(im.data.buffer);
-      c.width = w; c.height = h;
-      for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++, k++) o[k] = lut[p.L[k] | ((p.T[k] + x / w * 40 | 0) & 255)];
-      q.putImageData(im, 0, 0);
-    }
-    const f = root.querySelector('[data-strip]'); f.width = W; f.height = Math.round(48 * W / Math.max(1, f.clientWidth));
-    f.getContext('2d').drawImage(die, 0, H * 0.3, W, f.height, 0, 0, W, f.height);
-  };
-  const tick = (now) => {
-    raf = 0;
-    if (!seen || calm.matches) return;
-    if (now - last > 40) {
-      last = now;
-      if (now - touched > 2500) want = 0.5 + Math.sin(now / 5200) * 0.5;
-      const d = want - light;
-      light += d * 0.07;
-      if (now - touched > 2500) { lx += (want - lx) * 0.05; ly += (0.45 - ly) * 0.05; }
-      draw();
-    }
-    raf = requestAnimationFrame(tick);
-  };
-  const wake = () => { if (!raf && seen && !calm.matches) raf = requestAnimationFrame(tick); };
-  const move = (e) => {
-    const r = die.getBoundingClientRect();
-    want = (e.clientX - r.left) / r.width; lx = want; ly = (e.clientY - r.top) / r.height; touched = performance.now();
-    if (calm.matches) return;
-    wake();
-  };
-  const all = () => { if (build()) { draw(); pictures(); wake(); } };
-  let size = 0;
-  const ro = new ResizeObserver(() => { if (die.clientWidth !== size) { size = die.clientWidth; all(); } });
-  ro.observe(die);
-  const io = new IntersectionObserver((es) => { seen = es[0].isIntersecting; wake(); });
-  io.observe(die);
-  die.parentElement.addEventListener('pointermove', move);
-  calm.addEventListener('change', wake);
 })();
