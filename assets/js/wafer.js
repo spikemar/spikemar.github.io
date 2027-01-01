@@ -89,19 +89,20 @@
   addEventListener('scroll', wake, { passive: true }); addEventListener('focusin', wake);
 
   // One wafer, built once and shared by the top and the bottom of the page
-  const small = innerWidth <= 820, RES = small ? 900 : 1300, dw = small ? 128 : 136, dh = dw * 1.25, street = 6, c0 = RES / 2;
+  const small = innerWidth <= 820, RES = small ? 900 : 1300, rows = small ? 5 : 6, dw = small ? 112 : 144, dh = dw * 1.25, street = 6, c0 = RES / 2;
   const disc = blank(RES), lit = blank(RES), lg = lit.getContext('2d'), dies = [];
   {
     const g = disc.getContext('2d', { willReadFrequently: true }), tiles = WORKS.map((w) => art(w, dw, dh, small ? 1.1 : 1));
-    g.fillStyle = 'rgb(20,3,0)'; g.fillRect(0, 0, RES, RES);
-    for (let j = -6, n = 0; j < 6; j++) for (let i = -7; i < 7; i++) {
-      const x = c0 + i * (dw + street) + street / 2, y = c0 + (j + 0.5) * (dh + street) - dh / 2 - dh / 4;
-      const r = [[0, 0], [dw, 0], [0, dh], [dw, dh]].map(([a, b]) => Math.hypot(x + a - c0, y + b - c0));
-      if (Math.min(...r) > c0 - 14) continue;
-      const k = n++ * 4 % WORKS.length;
-      g.drawImage(tiles[k], Math.round(x), Math.round(y));
-      if (Math.max(...r) < c0 - 16) dies.push({ x: x + dw / 2, y: y + dh / 2, k });
+    // Only whole dies are printed, in rows that fit the disc; the rest is bare film
+    g.fillStyle = 'rgb(44,6,0)'; g.fillRect(0, 0, RES, RES);
+    for (let j = 0, n = 0; j < rows; j++) for (let i = -5; i < 5; i++) {
+      const x = c0 + i * (dw + street) + street / 2, y = c0 + (j - rows / 2) * (dh + street) + street / 2;
+      if (Math.max(...[[0, 0], [dw, 0], [0, dh], [dw, dh]].map(([a, b]) => Math.hypot(x + a - c0, y + b - c0))) > c0 - 16) continue;
+      const k = n++ * 7 % WORKS.length; // keeps matching drawings apart
+      g.fillStyle = 'rgb(20,2,0)'; g.fillRect(x - street, y - street, dw + street * 2, dh + street * 2);
+      dies.push({ x: x + dw / 2, y: y + dh / 2, k });
     }
+    for (const d of dies) g.drawImage(tiles[d.k], Math.round(d.x - dw / 2), Math.round(d.y - dh / 2));
     // Round edge with a bare rim, and the notch that tells which way up a wafer is
     g.strokeStyle = 'rgb(150,26,0)'; g.lineWidth = 6; g.beginPath(); g.arc(c0, c0, c0 - 12, 0, TAU); g.stroke();
     const id = g.getImageData(0, 0, RES, RES);
@@ -161,11 +162,11 @@
   };
   const hero = scene($('[data-wafer]'), {
     px: 1.9e6,
-    // The wafer never runs under the description
-    size(s) { const r = scope.getBoundingClientRect(), c = getComputedStyle(scope).gridTemplateColumns.split(' ').map(parseFloat); s.clear = r.left + c[0] + c[1] + 18; },
+    // The whole wafer fits between the description and the right edge of the page
+    size(s) { const r = scope.getBoundingClientRect(), c = getComputedStyle(scope).gridTemplateColumns.split(' ').map(parseFloat); s.clear = r.left + c[0] + c[1] + 18; s.right = s.W - r.left; },
     frame(s) {
       const big = innerWidth > 820;
-      s.r = big ? Math.min(s.W * 0.43, s.H * 0.68) : Math.min(s.W * 0.47, s.H * 0.47); s.cx = big ? Math.max(s.W * 0.765, s.clear + s.r + 18) : s.W * 0.5; s.cy = big ? s.H * 0.75 : s.H * 0.49; s.big = big;
+      s.r = big ? Math.min((s.H - 84) / 2, Math.max(150, (s.W - s.clear - 32) / 2)) : Math.min(s.W * 0.47, s.H * 0.47); s.cx = big ? Math.max(Math.min(s.right + 36, s.W - 14) - s.r, s.clear + s.r + 18) : s.W * 0.5; s.cy = big ? 54 + s.r + (s.H - 84 - s.r * 2) * 0.4 : s.H * 0.49; s.big = big;
     },
     toPage(s, d) {
       const z = s.r * 2 / RES, u = d.x * z - s.r, v = d.y * z - s.r, c = Math.cos(s.q.a), n = Math.sin(s.q.a), m = (u * c + v * n) * s.q.k, o = -u * n + v * c;
@@ -258,7 +259,7 @@
   // The same wafer rising behind the footer
   scene($('[data-rise]'), {
     px: 7e5,
-    draw(s) { const r = Math.max(s.W * 0.62, 420); s.g.clearRect(0, 0, s.W, s.H); aim(s, s.W / 2, s.H, s.W * 0.5); shine(lg, lx, ly); place(s.g, s.W / 2, r + 26, r, lx, Math.abs(ly) * 0.3); },
+    draw(s) { const r = Math.max(s.W * 0.42, 300); s.g.clearRect(0, 0, s.W, s.H); aim(s, s.W / 2, s.H, s.W * 0.5); shine(lg, lx, ly); place(s.g, s.W / 2, r + 20, r, lx, Math.abs(ly) * 0.3); },
   });
   calm.addEventListener('change', wake);
 })();
